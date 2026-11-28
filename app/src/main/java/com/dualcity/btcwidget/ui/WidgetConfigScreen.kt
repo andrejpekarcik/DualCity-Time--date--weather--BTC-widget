@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Refresh
@@ -35,7 +34,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,7 +76,6 @@ import com.dualcity.btcwidget.data.CuratedCities
 import com.dualcity.btcwidget.data.LocationResolver
 import com.dualcity.btcwidget.data.OpenMeteoClient
 import com.dualcity.btcwidget.data.WidgetPreferences
-import com.dualcity.btcwidget.model.CityOption
 import com.dualcity.btcwidget.model.TemperatureUnit
 import com.dualcity.btcwidget.model.WidgetConfig
 import com.dualcity.btcwidget.model.WidgetFontSizes
@@ -113,9 +111,51 @@ fun WidgetConfigScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     var previewDarkBackdrop by remember { mutableStateOf(config.theme == WidgetTheme.LIGHT) }
 
-    var searchQuery by remember { mutableStateOf("") }
-    var remoteCities by remember { mutableStateOf<List<CityOption>>(emptyList()) }
-    var isSearchingRemote by remember { mutableStateOf(false) }
+    var cityInput by remember(appWidgetId) { mutableStateOf(config.secondCity.name) }
+    var isResolvingCity by remember { mutableStateOf(false) }
+    var cityStatusError by remember { mutableStateOf<String?>(null) }
+
+    suspend fun resolveAndApplyCity(query: String): WidgetConfig {
+        val trimmed = query.trim()
+        if (trimmed.length < 2) {
+            cityStatusError = null
+            return config
+        }
+        isResolvingCity = true
+        cityStatusError = null
+        val matched = OpenMeteoClient.searchCities(trimmed, limit = 1)
+            .getOrNull()
+            ?.firstOrNull()
+            ?: CuratedCities.filterLocal(trimmed).firstOrNull()
+        isResolvingCity = false
+
+        if (matched != null) {
+            val updated = config.copy(secondCity = matched)
+            config = updated
+            OpenMeteoClient.fetchCurrentWeather(matched.latitude, matched.longitude)
+                .onSuccess { wx ->
+                    prefs.saveWeatherForCoords(matched.latitude, matched.longitude, wx)
+                    widgetState = widgetState.copy(secondCity = matched, secondWeather = wx)
+                }
+            return updated
+        } else {
+            cityStatusError = "City not found — keeping ${config.secondCity.name}"
+            return config
+        }
+    }
+
+    val saveWithCityResolution: (afterSave: (() -> Unit)?) -> Unit = { afterSave ->
+        scope.launch {
+            val trimmed = cityInput.trim()
+            val finalConfig = if (trimmed.length >= 2 && !trimmed.equals(config.secondCity.name, ignoreCase = true)) {
+                resolveAndApplyCity(trimmed)
+            } else {
+                config
+            }
+            onSave(finalConfig)
+            afterSave?.invoke()
+        }
+    }
 
     val triggerRefresh: () -> Unit = {
         scope.launch {
@@ -146,34 +186,16 @@ fun WidgetConfigScreen(
         }
     }
 
-    // Debounced live city search via Open-Meteo Geocoding API
-    LaunchedEffect(searchQuery) {
-        val trimmed = searchQuery.trim()
-        if (trimmed.length < 2) {
-            remoteCities = emptyList()
-            isSearchingRemote = false
+    // Debounced automatic lookup when user types a new city name
+    LaunchedEffect(cityInput) {
+        val trimmed = cityInput.trim()
+        if (trimmed.length < 2 || trimmed.equals(config.secondCity.name, ignoreCase = true)) {
+            cityStatusError = null
+            isResolvingCity = false
             return@LaunchedEffect
         }
-        isSearchingRemote = true
-        delay(400L)
-        OpenMeteoClient.searchCities(trimmed)
-            .onSuccess { remoteCities = it }
-            .onFailure { remoteCities = emptyList() }
-        isSearchingRemote = false
-    }
-
-    val displayedCities = remember(searchQuery, remoteCities) {
-        val local = CuratedCities.filterLocal(searchQuery)
-        if (searchQuery.trim().length < 2) {
-            local
-        } else {
-            val seen = LinkedHashMap<String, CityOption>()
-            local.forEach { c -> seen["${c.name.lowercase()}_${c.country.lowercase()}"] = c }
-            remoteCities.forEach { c ->
-                seen.putIfAbsent("${c.name.lowercase()}_${c.country.lowercase()}", c)
-            }
-            seen.values.toList()
-        }
+        delay(500L)
+        resolveAndApplyCity(trimmed)
     }
 
     Scaffold(
@@ -209,10 +231,8 @@ fun WidgetConfigScreen(
                 ) {
                     if (!isWidgetConfiguration && onPinWidget != null) {
                         OutlinedButton(
-                            onClick = {
-                                onSave(config)
-                                onPinWidget()
-                            },
+                            onClick = { saveWithCityResolution(onPinWidget) },
+                            enabled = !isResolvingCity,
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -221,7 +241,8 @@ fun WidgetConfigScreen(
                         }
                     }
                     Button(
-                        onClick = { onSave(config) },
+                        onClick = { saveWithCityResolution(null) },
+                        enabled = !isResolvingCity,
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(if (isWidgetConfiguration) "Save & Apply" else "Save Settings")
@@ -331,6 +352,75 @@ fun WidgetConfigScreen(
                                 Text("Locate")
                             }
                         }
+                    }
+                }
+            }
+
+            // 2b. Second City Textbox Card
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "City 2",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        OutlinedTextField(
+                            value = cityInput,
+                            onValueChange = { cityInput = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            placeholder = { Text("Enter city name (e.g. Tokyo, London)…") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            trailingIcon = {
+                                when {
+                                    isResolvingCity -> CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                    cityInput.isNotEmpty() -> IconButton(onClick = {
+                                        cityInput = ""
+                                        cityStatusError = null
+                                    }) {
+                                        Icon(Icons.Default.Clear, contentDescription = "Clear city")
+                                    }
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(
+                                onSearch = { scope.launch { resolveAndApplyCity(cityInput) } }
+                            )
+                        )
+                        val resolvedSummary = buildString {
+                            append(config.secondCity.name)
+                            if (config.secondCity.displaySubtitle.isNotBlank()) {
+                                append(", ")
+                                append(config.secondCity.displaySubtitle)
+                            }
+                            append(" · ")
+                            append(config.secondCity.timezoneId)
+                        }
+                        Text(
+                            text = cityStatusError ?: resolvedSummary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (cityStatusError != null) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -467,105 +557,6 @@ fun WidgetConfigScreen(
                         )
                     }
                 }
-            }
-
-            // 4. Second City Header & Search Input
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "City 2: ${config.secondCity.name} (${config.secondCity.timezoneId})",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        placeholder = { Text("Search curated list or any city worldwide…") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            when {
-                                isSearchingRemote -> CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                searchQuery.isNotEmpty() -> IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear search")
-                                }
-                            }
-                        }
-                    )
-                }
-            }
-
-            // 5. City List (Curated + Open-Meteo Geocoding results)
-            items(
-                items = displayedCities,
-                key = { "${it.name}_${it.latitude}_${it.longitude}" }
-            ) { city ->
-                val isSelected = city.name == config.secondCity.name &&
-                    city.timezoneId == config.secondCity.timezoneId
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                            } else {
-                                Color.Transparent
-                            }
-                        )
-                        .clickable {
-                            config = config.copy(secondCity = city)
-                            scope.launch {
-                                OpenMeteoClient.fetchCurrentWeather(city.latitude, city.longitude)
-                                    .onSuccess { wx ->
-                                        prefs.saveWeatherForCoords(city.latitude, city.longitude, wx)
-                                        widgetState = widgetState.copy(
-                                            secondCity = city,
-                                            secondWeather = wx
-                                        )
-                                    }
-                            }
-                        }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = city.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val subtitle = buildString {
-                            if (city.displaySubtitle.isNotBlank()) {
-                                append(city.displaySubtitle)
-                                append(" · ")
-                            }
-                            append(city.timezoneId)
-                        }
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (isSelected) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             }
 
             item { Spacer(modifier = Modifier.height(16.dp)) }

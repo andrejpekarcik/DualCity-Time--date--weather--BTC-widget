@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.dualcity.btcwidget.OpenMeteoParserTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-28T10:35:50.560Z" hostname="sandbox" time="0.047">
+<testsuite name="com.dualcity.btcwidget.OpenMeteoParserTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-28T10:40:45.943Z" hostname="sandbox" time="0.053">
   <properties/>
   <testcase name="handlesEmptyGeocodingResponse" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.011"/>
-  <testcase name="parsesGeocodingSearchResults" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.023"/>
-  <testcase name="curatedCitiesContainsExpectedGlobalCitiesAndFiltersCaseInsensitively" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.01"/>
+  <testcase name="parsesGeocodingSearchResults" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.026"/>
+  <testcase name="curatedCitiesContainsExpectedGlobalCitiesAndFiltersCaseInsensitively" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.012"/>
   <testcase name="parsesCurrentForecastResponse" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

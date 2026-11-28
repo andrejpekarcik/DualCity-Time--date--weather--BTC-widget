@@ -20,7 +20,7 @@ An Android home screen widget (fixed **4×2**, fully transparent) displaying liv
   - Separate font size sliders (with live preview and Reset) for **Time** (`14–64 sp`), **Place / city name** (`8–36 sp`), and **Day of week / date** (`8–36 sp`).
 - **Dual-City Live Clocks & Dates**:
   - **City 1 (Current Location):** Uses your device's local time & date and resolves your city via Android `LocationManager` + `Geocoder` (no Google Play Services required).
-  - **City 2 (Custom City):** Pick from **40 built-in major world cities** or search any city worldwide via the Open-Meteo Geocoding API.
+  - **City 2 (Custom City):** Enter any city name in the textbox; automatically resolves coordinates, timezone, and live weather via the Open-Meteo Geocoding API (with offline fallback for major cities).
   - Powered by native Android `TextClock` (with IANA timezone binding for City 2), automatically following your system **12h/24h** setting at zero background battery cost.
 - **Live Weather Icons & Temperatures**:
   - Current temperature and day/night WMO weather icons for both cities from Open-Meteo.
@@ -109,7 +109,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ### Adding the Widget
 1. Open **DualCity BTC Widget** and tap **Grant** to allow location access for City 1 weather (approximate/coarse location is sufficient).
 2. Choose **Light** or **Dark** transparent text color and **°C** or **°F**.
-3. Pick your second city from the curated list or type to search worldwide.
+3. Type your second city name in the **City 2** textbox.
 4. Tap **Pin 4×2 Widget** (or long-press your home screen → **Widgets** → **DualCity BTC Widget**).
 5. Tap the cities area of the widget anytime to reopen settings, or tap **`↻`** on the bottom right to refresh weather and BTC/USD immediately.
 
