@@ -26,6 +26,17 @@ data class CityOption(
     val displaySubtitle: String
         get() = listOfNotNull(region?.takeIf { it.isNotBlank() && it != name }, country.takeIf { it.isNotBlank() })
             .joinToString(", ")
+
+    companion object {
+        val DEFAULT = CityOption(
+            name = "New York",
+            country = "United States",
+            region = "New York",
+            latitude = 40.7128,
+            longitude = -74.0060,
+            timezoneId = "America/New_York"
+        )
+    }
 }
 
 data class WeatherSnapshot(

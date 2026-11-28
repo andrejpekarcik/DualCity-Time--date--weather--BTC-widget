@@ -72,7 +72,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dualcity.btcwidget.R
-import com.dualcity.btcwidget.data.CuratedCities
 import com.dualcity.btcwidget.data.LocationResolver
 import com.dualcity.btcwidget.data.OpenMeteoClient
 import com.dualcity.btcwidget.data.WidgetPreferences
@@ -126,7 +125,6 @@ fun WidgetConfigScreen(
         val matched = OpenMeteoClient.searchCities(trimmed, limit = 1)
             .getOrNull()
             ?.firstOrNull()
-            ?: CuratedCities.filterLocal(trimmed).firstOrNull()
         isResolvingCity = false
 
         if (matched != null) {

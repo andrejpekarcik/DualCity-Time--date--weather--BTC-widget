@@ -34,7 +34,7 @@ class WidgetPreferences(context: Context) {
                 timezoneId = prefs.getString("${effectivePrefix}city_tz", "UTC") ?: "UTC"
             )
         } else {
-            CuratedCities.DEFAULT_SECOND_CITY
+            CityOption.DEFAULT
         }
 
         val themeName = prefs.getString("${effectivePrefix}theme", WidgetTheme.LIGHT.name)

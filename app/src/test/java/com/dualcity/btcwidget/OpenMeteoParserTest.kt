@@ -1,6 +1,5 @@
 package com.dualcity.btcwidget
 
-import com.dualcity.btcwidget.data.CuratedCities
 import com.dualcity.btcwidget.data.OpenMeteoClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,13 +73,5 @@ class OpenMeteoParserTest {
         val emptyJson = """{"generationtime_ms": 0.4}"""
         val cities = OpenMeteoClient.parseGeocodingResponse(emptyJson)
         assertTrue(cities.isEmpty())
-    }
-
-    @Test
-    fun curatedCitiesContainsExpectedGlobalCitiesAndFiltersCaseInsensitively() {
-        assertTrue(CuratedCities.ALL.size >= 35)
-        val matches = CuratedCities.filterLocal("tokyo")
-        assertEquals(1, matches.size)
-        assertEquals("Asia/Tokyo", matches.first().timezoneId)
     }
 }

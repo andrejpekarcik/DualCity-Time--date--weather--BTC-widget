@@ -20,7 +20,7 @@ An Android home screen widget (fixed **4×2**, fully transparent) displaying liv
   - Separate font size sliders (with live preview and Reset) for **Time** (`14–64 sp`), **Place / city name** (`8–36 sp`), and **Day of week / date** (`8–36 sp`).
 - **Dual-City Live Clocks & Dates**:
   - **City 1 (Current Location):** Uses your device's local time & date and resolves your city via Android `LocationManager` + `Geocoder` (no Google Play Services required).
-  - **City 2 (Custom City):** Enter any city name in the textbox; automatically resolves coordinates, timezone, and live weather via the Open-Meteo Geocoding API (with offline fallback for major cities).
+  - **City 2 (Custom City):** Enter any city name in the textbox; automatically resolves coordinates, timezone, and live weather via the Open-Meteo Geocoding API.
   - Powered by native Android `TextClock` (with IANA timezone binding for City 2), automatically following your system **12h/24h** setting at zero background battery cost.
 - **Live Weather Icons & Temperatures**:
   - Current temperature and day/night WMO weather icons for both cities from Open-Meteo.
@@ -55,7 +55,6 @@ app/src/
 │   ├── AndroidManifest.xml
 │   ├── java/com/dualcity/btcwidget/
 │   │   ├── data/
-│   │   │   ├── CuratedCities.kt          # 40 pre-bundled global cities
 │   │   │   ├── JsonParser.kt             # Zero-dependency pure-Kotlin JSON parser
 │   │   │   ├── LocationResolver.kt       # Native LocationManager + Geocoder resolver
 │   │   │   ├── OpenMeteoClient.kt        # Forecast & Geocoding API client
