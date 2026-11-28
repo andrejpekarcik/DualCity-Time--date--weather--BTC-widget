@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DualCity BTC Widget</string>
+    <string name="btc_label">BTC</string>
+    <string name="btc_symbol">₿</string>
+    <string name="cd_btc_sparkline">5-day BTC/USD sparkline</string>
+    <string name="cd_current_location">Current location</string>
+    <string name="cd_refresh">Refresh widget</string>
+    <string name="cd_weather_icon">Weather icon</string>
+    <string name="placeholder_btc_change">--%</string>
+    <string name="placeholder_btc_price">$--</string>
+    <string name="placeholder_current_city">Current Location</string>
+    <string name="placeholder_second_city">New York</string>
+    <string name="placeholder_temp">--°</string>
+    <string name="widget_description">Transparent 4×2 dual-city clock, date, weather &amp; BTC/USD ticker</string>
+    <style name="Theme.DualCityBtcWidget" parent="android:Theme.Material.Light.NoActionBar"/>
+</resources>

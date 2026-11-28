@@ -1,0 +1,132 @@
+package com.dualcity.btcwidget.model
+
+import java.text.NumberFormat
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+enum class WidgetTheme {
+    LIGHT,
+    DARK
+}
+
+enum class TemperatureUnit {
+    CELSIUS,
+    FAHRENHEIT
+}
+
+data class CityOption(
+    val name: String,
+    val country: String,
+    val region: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val timezoneId: String
+) {
+    val displaySubtitle: String
+        get() = listOfNotNull(region?.takeIf { it.isNotBlank() && it != name }, country.takeIf { it.isNotBlank() })
+            .joinToString(", ")
+}
+
+data class WeatherSnapshot(
+    val temperatureC: Double,
+    val weatherCode: Int,
+    val isDay: Boolean,
+    val timezoneId: String
+)
+
+data class BtcQuote(
+    val priceUsd: Double,
+    val previousCloseUsd: Double,
+    val changePercent: Double,
+    val sparklinePoints: List<Double>,
+    val updatedAtEpochMs: Long
+)
+
+object WidgetFontSizes {
+    const val TIME_MIN_SP = 14
+    const val TIME_MAX_SP = 32
+    const val TIME_DEFAULT_SP = 22
+
+    const val PLACE_MIN_SP = 8
+    const val PLACE_MAX_SP = 18
+    const val PLACE_DEFAULT_SP = 11
+
+    const val DATE_MIN_SP = 8
+    const val DATE_MAX_SP = 18
+    const val DATE_DEFAULT_SP = 11
+
+    fun clampTime(sp: Int): Int = sp.coerceIn(TIME_MIN_SP, TIME_MAX_SP)
+    fun clampPlace(sp: Int): Int = sp.coerceIn(PLACE_MIN_SP, PLACE_MAX_SP)
+    fun clampDate(sp: Int): Int = sp.coerceIn(DATE_MIN_SP, DATE_MAX_SP)
+}
+
+data class WidgetConfig(
+    val secondCity: CityOption,
+    val theme: WidgetTheme = WidgetTheme.LIGHT,
+    val tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
+    val timeFontSizeSp: Int = WidgetFontSizes.TIME_DEFAULT_SP,
+    val placeFontSizeSp: Int = WidgetFontSizes.PLACE_DEFAULT_SP,
+    val dateFontSizeSp: Int = WidgetFontSizes.DATE_DEFAULT_SP
+)
+
+data class WidgetState(
+    val currentCityName: String,
+    val currentLat: Double?,
+    val currentLon: Double?,
+    val currentWeather: WeatherSnapshot?,
+    val secondCity: CityOption,
+    val secondWeather: WeatherSnapshot?,
+    val btcQuote: BtcQuote?,
+    val lastUpdatedEpochMs: Long,
+    val locationPermissionMissing: Boolean = false
+)
+
+object WidgetFormatters {
+
+    fun celsiusToFahrenheit(tempC: Double): Double = (tempC * 9.0 / 5.0) + 32.0
+
+    fun formatTemperature(tempC: Double, unit: TemperatureUnit): String {
+        val value = when (unit) {
+            TemperatureUnit.CELSIUS -> tempC
+            TemperatureUnit.FAHRENHEIT -> celsiusToFahrenheit(tempC)
+        }
+        return "${value.roundToInt()}°"
+    }
+
+    fun formatBtcPrice(priceUsd: Double): String {
+        if (!priceUsd.isFinite() || priceUsd < 0.0) return "$--"
+        return if (priceUsd >= 1000.0) {
+            val nf = NumberFormat.getIntegerInstance(Locale.US)
+            "$${nf.format(priceUsd.roundToInt())}"
+        } else {
+            val nf = NumberFormat.getNumberInstance(Locale.US).apply {
+                minimumFractionDigits = 2
+                maximumFractionDigits = 2
+            }
+            "$${nf.format(priceUsd)}"
+        }
+    }
+
+    fun formatPercentChange(changePercent: Double): String {
+        if (!changePercent.isFinite()) return "--%"
+        val sign = when {
+            changePercent > 0.004 -> "+"
+            changePercent < -0.004 -> "-"
+            else -> ""
+        }
+        return String.format(Locale.US, "%s%.2f%%", sign, abs(changePercent))
+    }
+
+    fun weatherDescription(weatherCode: Int): String = when (weatherCode) {
+        0 -> "Clear"
+        1, 2 -> "Partly cloudy"
+        3 -> "Overcast"
+        45, 48 -> "Fog"
+        51, 53, 55, 56, 57 -> "Drizzle"
+        61, 63, 65, 66, 67, 80, 81, 82 -> "Rain"
+        71, 73, 75, 77, 85, 86 -> "Snow"
+        95, 96, 99 -> "Thunderstorm"
+        else -> "Weather"
+    }
+}

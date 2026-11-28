@@ -1,0 +1,54 @@
+com.dualcity.btcwidget.app-pngs-0 /home/ado/Time, date, weather and btcusd widget/app/build/generated/res/pngs/debug
+com.dualcity.btcwidget.app-resValues-1 /home/ado/Time, date, weather and btcusd widget/app/build/generated/res/resValues/debug
+com.dualcity.btcwidget.app-packageDebugResources-2 /home/ado/Time, date, weather and btcusd widget/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.dualcity.btcwidget.app-packageDebugResources-3 /home/ado/Time, date, weather and btcusd widget/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.dualcity.btcwidget.app-debug-4 /home/ado/Time, date, weather and btcusd widget/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.dualcity.btcwidget.app-debug-5 /home/ado/Time, date, weather and btcusd widget/app/src/debug/res
+com.dualcity.btcwidget.app-main-6 /home/ado/Time, date, weather and btcusd widget/app/src/main/res
+com.dualcity.btcwidget.app-ui-geometry-release-7 /tmp/gradle-home/caches/8.13/transforms/02c147a181019b4a191f2b2bf41c9920/transformed/ui-geometry-release/res
+com.dualcity.btcwidget.app-ui-graphics-release-8 /tmp/gradle-home/caches/8.13/transforms/05667716f2b9edc5dc139451f520a174/transformed/ui-graphics-release/res
+com.dualcity.btcwidget.app-customview-poolingcontainer-1.0.0-9 /tmp/gradle-home/caches/8.13/transforms/069084cea6c87f9b38263323b976c7e4/transformed/customview-poolingcontainer-1.0.0/res
+com.dualcity.btcwidget.app-lifecycle-runtime-compose-release-10 /tmp/gradle-home/caches/8.13/transforms/1047fad90f501c82f6873813653df56f/transformed/lifecycle-runtime-compose-release/res
+com.dualcity.btcwidget.app-sqlite-framework-2.3.0-11 /tmp/gradle-home/caches/8.13/transforms/204e791cbd2c5b598742c58dd1ebda84/transformed/sqlite-framework-2.3.0/res
+com.dualcity.btcwidget.app-startup-runtime-1.1.1-12 /tmp/gradle-home/caches/8.13/transforms/21045c269cfe2fc0b0f30ad0e904170f/transformed/startup-runtime-1.1.1/res
+com.dualcity.btcwidget.app-core-runtime-2.2.0-13 /tmp/gradle-home/caches/8.13/transforms/2258d2f413851c0fe2d06ff7771f8327/transformed/core-runtime-2.2.0/res
+com.dualcity.btcwidget.app-work-runtime-ktx-2.9.1-14 /tmp/gradle-home/caches/8.13/transforms/27344bd77072a28e628252a7c00c7001/transformed/work-runtime-ktx-2.9.1/res
+com.dualcity.btcwidget.app-profileinstaller-1.3.1-15 /tmp/gradle-home/caches/8.13/transforms/31fe056e4055d283bff7fa1af2dad4a1/transformed/profileinstaller-1.3.1/res
+com.dualcity.btcwidget.app-runtime-release-16 /tmp/gradle-home/caches/8.13/transforms/3fa0cac8de7af7a5c0f6d86ea57104ca/transformed/runtime-release/res
+com.dualcity.btcwidget.app-material3-release-17 /tmp/gradle-home/caches/8.13/transforms/4b051b3a10420ec68093424fff4b8ce8/transformed/material3-release/res
+com.dualcity.btcwidget.app-annotation-experimental-1.4.1-18 /tmp/gradle-home/caches/8.13/transforms/4e54235f640f2bf88b713bf62b1b93d2/transformed/annotation-experimental-1.4.1/res
+com.dualcity.btcwidget.app-ui-tooling-preview-release-19 /tmp/gradle-home/caches/8.13/transforms/500c55a8145fe5d654470a47ed1d5937/transformed/ui-tooling-preview-release/res
+com.dualcity.btcwidget.app-animation-core-release-20 /tmp/gradle-home/caches/8.13/transforms/52ee85ac8f4f799f007e0bdd2f01f947/transformed/animation-core-release/res
+com.dualcity.btcwidget.app-activity-1.9.3-21 /tmp/gradle-home/caches/8.13/transforms/53668c4da53d0cc08c1deddd24f98ab2/transformed/activity-1.9.3/res
+com.dualcity.btcwidget.app-lifecycle-livedata-core-ktx-2.8.7-22 /tmp/gradle-home/caches/8.13/transforms/561fb79a0f65827c3d99d6ee085a1dbd/transformed/lifecycle-livedata-core-ktx-2.8.7/res
+com.dualcity.btcwidget.app-savedstate-ktx-1.2.1-23 /tmp/gradle-home/caches/8.13/transforms/5ecbe710d32ac0822dfa281257fc6b8e/transformed/savedstate-ktx-1.2.1/res
+com.dualcity.btcwidget.app-lifecycle-viewmodel-savedstate-2.8.7-24 /tmp/gradle-home/caches/8.13/transforms/61d6f5586b118f8f677c94f06c3592a1/transformed/lifecycle-viewmodel-savedstate-2.8.7/res
+com.dualcity.btcwidget.app-animation-release-25 /tmp/gradle-home/caches/8.13/transforms/6b8d4691686662f762c8c5cab820ea56/transformed/animation-release/res
+com.dualcity.btcwidget.app-ui-unit-release-26 /tmp/gradle-home/caches/8.13/transforms/6fb7695e93272b2088029af3ca755ac7/transformed/ui-unit-release/res
+com.dualcity.btcwidget.app-material-ripple-release-27 /tmp/gradle-home/caches/8.13/transforms/750e860c940d7fff6ac34c430e2a13ea/transformed/material-ripple-release/res
+com.dualcity.btcwidget.app-core-1.13.1-28 /tmp/gradle-home/caches/8.13/transforms/7c03b7395ed23c8a01262bc495d4f052/transformed/core-1.13.1/res
+com.dualcity.btcwidget.app-lifecycle-livedata-2.8.7-29 /tmp/gradle-home/caches/8.13/transforms/8369b1f23061aa4eab77ab5791d3db3e/transformed/lifecycle-livedata-2.8.7/res
+com.dualcity.btcwidget.app-ui-util-release-30 /tmp/gradle-home/caches/8.13/transforms/8b92672c8ba9b1853918673f6ed68967/transformed/ui-util-release/res
+com.dualcity.btcwidget.app-foundation-layout-release-31 /tmp/gradle-home/caches/8.13/transforms/8ca51b1585765858dbd9f5cabf66659e/transformed/foundation-layout-release/res
+com.dualcity.btcwidget.app-runtime-saveable-release-32 /tmp/gradle-home/caches/8.13/transforms/90a97791b048a179ebc9baf507444f7f/transformed/runtime-saveable-release/res
+com.dualcity.btcwidget.app-core-ktx-1.13.1-33 /tmp/gradle-home/caches/8.13/transforms/921c8c75b71df0cae9edefefa31027cf/transformed/core-ktx-1.13.1/res
+com.dualcity.btcwidget.app-lifecycle-runtime-ktx-release-34 /tmp/gradle-home/caches/8.13/transforms/952655b18974126b8ea428017502bb5a/transformed/lifecycle-runtime-ktx-release/res
+com.dualcity.btcwidget.app-emoji2-1.3.0-35 /tmp/gradle-home/caches/8.13/transforms/98073d4731111b1e2a3f530453ddf112/transformed/emoji2-1.3.0/res
+com.dualcity.btcwidget.app-foundation-release-36 /tmp/gradle-home/caches/8.13/transforms/9c2fb9ac49256d4920097e82ba89c04b/transformed/foundation-release/res
+com.dualcity.btcwidget.app-lifecycle-livedata-core-2.8.7-37 /tmp/gradle-home/caches/8.13/transforms/9c524370fba99aad2ecbb76fc7858ec5/transformed/lifecycle-livedata-core-2.8.7/res
+com.dualcity.btcwidget.app-sqlite-2.3.0-38 /tmp/gradle-home/caches/8.13/transforms/a90f7d5fdab9bcc340e7ca822d98680f/transformed/sqlite-2.3.0/res
+com.dualcity.btcwidget.app-ui-release-39 /tmp/gradle-home/caches/8.13/transforms/ab11b4da95e39b77094e2da7047ce2d0/transformed/ui-release/res
+com.dualcity.btcwidget.app-material-icons-core-release-40 /tmp/gradle-home/caches/8.13/transforms/b293386b6e26df37751618e69884d1f1/transformed/material-icons-core-release/res
+com.dualcity.btcwidget.app-lifecycle-process-2.8.7-41 /tmp/gradle-home/caches/8.13/transforms/b895044810c6d2a2b97978aef383e9cc/transformed/lifecycle-process-2.8.7/res
+com.dualcity.btcwidget.app-lifecycle-viewmodel-release-42 /tmp/gradle-home/caches/8.13/transforms/bab8e3a453f67a6bb8f7d1588e1d5fb8/transformed/lifecycle-viewmodel-release/res
+com.dualcity.btcwidget.app-room-runtime-2.5.0-43 /tmp/gradle-home/caches/8.13/transforms/bfd1e45e255599edc1c9d0fbd6fb584f/transformed/room-runtime-2.5.0/res
+com.dualcity.btcwidget.app-lifecycle-service-2.8.7-44 /tmp/gradle-home/caches/8.13/transforms/d0a1d9507a6bd554f05fed269526b877/transformed/lifecycle-service-2.8.7/res
+com.dualcity.btcwidget.app-lifecycle-runtime-release-45 /tmp/gradle-home/caches/8.13/transforms/d690ab8d183d7e01a0da2799a53aaaba/transformed/lifecycle-runtime-release/res
+com.dualcity.btcwidget.app-lifecycle-viewmodel-ktx-2.8.7-46 /tmp/gradle-home/caches/8.13/transforms/dca3ad014fc4d544c5a9be87255a7fed/transformed/lifecycle-viewmodel-ktx-2.8.7/res
+com.dualcity.btcwidget.app-work-runtime-2.9.1-47 /tmp/gradle-home/caches/8.13/transforms/ed3b5968d46e484763249c3028df22f0/transformed/work-runtime-2.9.1/res
+com.dualcity.btcwidget.app-graphics-path-1.0.1-48 /tmp/gradle-home/caches/8.13/transforms/f6476f10c2806c20270917ccea96e723/transformed/graphics-path-1.0.1/res
+com.dualcity.btcwidget.app-savedstate-1.2.1-49 /tmp/gradle-home/caches/8.13/transforms/fbed0089163e47e32c69c955838232af/transformed/savedstate-1.2.1/res
+com.dualcity.btcwidget.app-room-ktx-2.5.0-50 /tmp/gradle-home/caches/8.13/transforms/fd8ef22fe2e91a07217a2757b855f38a/transformed/room-ktx-2.5.0/res
+com.dualcity.btcwidget.app-activity-ktx-1.9.3-51 /tmp/gradle-home/caches/8.13/transforms/fdb020c50ddda83cc9e29de8d673c93a/transformed/activity-ktx-1.9.3/res
+com.dualcity.btcwidget.app-ui-text-release-52 /tmp/gradle-home/caches/8.13/transforms/fe226f11eda244f393b7c8aba0bad910/transformed/ui-text-release/res
+com.dualcity.btcwidget.app-activity-compose-1.9.3-53 /tmp/gradle-home/caches/8.13/transforms/ff5b6dbfaf6d5760edd06d45846ca0e5/transformed/activity-compose-1.9.3/res
