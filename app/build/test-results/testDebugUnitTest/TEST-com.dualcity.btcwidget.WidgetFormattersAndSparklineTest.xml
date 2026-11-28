@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-28T11:27:15.812Z" hostname="sandbox" time="0.014">
+<testsuite name="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-28T11:30:54.522Z" hostname="sandbox" time="0.013">
   <properties/>
   <testcase name="clampsFontSizesForTimePlaceAndDateWithinBounds" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.002"/>
-  <testcase name="classifiesWmoWeatherCodesForDayAndNight" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.0"/>
+  <testcase name="classifiesWmoWeatherCodesForDayAndNight" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.001"/>
   <testcase name="formatsBtcPriceAndSignedPercent" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.004"/>
   <testcase name="normalizesSparklinePointsIncludingFlatAndSinglePointSeries" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.002"/>
   <testcase name="formatsTemperaturesInCelsiusAndFahrenheit" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.004"/>

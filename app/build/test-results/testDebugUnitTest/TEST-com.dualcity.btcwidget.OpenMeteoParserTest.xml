@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.dualcity.btcwidget.OpenMeteoParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-28T11:27:15.765Z" hostname="sandbox" time="0.038">
+<testsuite name="com.dualcity.btcwidget.OpenMeteoParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-28T11:30:54.477Z" hostname="sandbox" time="0.036">
   <properties/>
   <testcase name="handlesEmptyGeocodingResponse" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.011"/>
-  <testcase name="parsesGeocodingSearchResults" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.025"/>
-  <testcase name="parsesCurrentForecastResponse" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.001"/>
+  <testcase name="parsesGeocodingSearchResults" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.023"/>
+  <testcase name="parsesCurrentForecastResponse" classname="com.dualcity.btcwidget.OpenMeteoParserTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

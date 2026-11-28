@@ -25,6 +25,7 @@
             android:id="@+id/city1_container"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:orientation="vertical">
@@ -116,22 +117,12 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- Vertical hairline divider -->
-        <ImageView
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginBottom="4dp"
-            android:background="#55111827"
-            android:contentDescription="@null" />
-
         <!-- Right column: Second Selected City -->
         <LinearLayout
             android:id="@+id/city2_container"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:orientation="vertical">
@@ -217,20 +208,12 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Horizontal hairline divider -->
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
-        android:background="#55111827"
-        android:contentDescription="@null" />
-
     <!-- Bottom BTC/USD ticker strip -->
     <LinearLayout
         android:id="@+id/btc_container"
         android:layout_width="match_parent"
         android:layout_height="26dp"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 

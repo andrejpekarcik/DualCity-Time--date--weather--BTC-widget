@@ -583,7 +583,6 @@ private fun TransparentWidgetPreview(
     val isLightText = config.theme == WidgetTheme.LIGHT
     val primaryColor = if (isLightText) Color.White else Color(0xFF111827)
     val secondaryColor = if (isLightText) Color(0xE6FFFFFF) else Color(0xDD1F2937)
-    val dividerColor = if (isLightText) Color(0x55FFFFFF) else Color(0x55111827)
     val shadow = Shadow(
         color = if (isLightText) Color(0xCC000000) else Color(0xCCFFFFFF),
         offset = Offset(0f, 2f),
@@ -657,13 +656,7 @@ private fun TransparentWidgetPreview(
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                        .width(1.dp)
-                        .height(58.dp)
-                        .background(dividerColor)
-                )
+                Spacer(modifier = Modifier.width(16.dp))
 
                 // City 2
                 Column(modifier = Modifier.weight(1f)) {
@@ -703,13 +696,7 @@ private fun TransparentWidgetPreview(
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .height(1.dp)
-                    .background(dividerColor)
-            )
+            Spacer(modifier = Modifier.height(6.dp))
 
             // Bottom BTC/USD row
             val btc = state.btcQuote
