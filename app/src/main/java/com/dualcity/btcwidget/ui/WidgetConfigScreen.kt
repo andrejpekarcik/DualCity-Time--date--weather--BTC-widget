@@ -806,7 +806,6 @@ private fun FontSizeSliderRow(
             value = valueSp.toFloat(),
             onValueChange = { onValueChange(it.roundToInt().coerceIn(minSp, maxSp)) },
             valueRange = minSp.toFloat()..maxSp.toFloat(),
-            steps = (maxSp - minSp - 1).coerceAtLeast(0),
             modifier = Modifier.fillMaxWidth()
         )
     }

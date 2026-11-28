@@ -62,16 +62,20 @@ class WidgetFormattersAndSparklineTest {
 
     @Test
     fun clampsFontSizesForTimePlaceAndDateWithinBounds() {
+        assertEquals(64, WidgetFontSizes.TIME_MAX_SP)
+        assertEquals(36, WidgetFontSizes.PLACE_MAX_SP)
+        assertEquals(36, WidgetFontSizes.DATE_MAX_SP)
+
         assertEquals(WidgetFontSizes.TIME_MIN_SP, WidgetFontSizes.clampTime(4))
         assertEquals(WidgetFontSizes.TIME_MAX_SP, WidgetFontSizes.clampTime(99))
-        assertEquals(26, WidgetFontSizes.clampTime(26))
+        assertEquals(48, WidgetFontSizes.clampTime(48))
 
         assertEquals(WidgetFontSizes.PLACE_MIN_SP, WidgetFontSizes.clampPlace(2))
         assertEquals(WidgetFontSizes.PLACE_MAX_SP, WidgetFontSizes.clampPlace(50))
-        assertEquals(14, WidgetFontSizes.clampPlace(14))
+        assertEquals(28, WidgetFontSizes.clampPlace(28))
 
         assertEquals(WidgetFontSizes.DATE_MIN_SP, WidgetFontSizes.clampDate(1))
-        assertEquals(WidgetFontSizes.DATE_MAX_SP, WidgetFontSizes.clampDate(40))
-        assertEquals(13, WidgetFontSizes.clampDate(13))
+        assertEquals(WidgetFontSizes.DATE_MAX_SP, WidgetFontSizes.clampDate(50))
+        assertEquals(24, WidgetFontSizes.clampDate(24))
     }
 }

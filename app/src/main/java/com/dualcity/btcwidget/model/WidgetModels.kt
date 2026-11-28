@@ -45,15 +45,15 @@ data class BtcQuote(
 
 object WidgetFontSizes {
     const val TIME_MIN_SP = 14
-    const val TIME_MAX_SP = 32
+    const val TIME_MAX_SP = 64
     const val TIME_DEFAULT_SP = 22
 
     const val PLACE_MIN_SP = 8
-    const val PLACE_MAX_SP = 18
+    const val PLACE_MAX_SP = 36
     const val PLACE_DEFAULT_SP = 11
 
     const val DATE_MIN_SP = 8
-    const val DATE_MAX_SP = 18
+    const val DATE_MAX_SP = 36
     const val DATE_DEFAULT_SP = 11
 
     fun clampTime(sp: Int): Int = sp.coerceIn(TIME_MIN_SP, TIME_MAX_SP)

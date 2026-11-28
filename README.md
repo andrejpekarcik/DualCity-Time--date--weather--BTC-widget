@@ -17,7 +17,7 @@ An Android home screen widget (fixed **4×2**, fully transparent) displaying liv
 - **Fixed 4×2 Transparent Home Screen Widget**:
   - `0%` transparent background (`@android:color/transparent`) locked to `4×2` cells (`resizeMode="none"`).
   - Configurable **Light** (white text with dark drop shadow) and **Dark** (charcoal text with light halo shadow) themes for crisp legibility on any wallpaper.
-  - Separate font size sliders (with live preview and Reset) for **Time** (`14–32 sp`), **Place / city name** (`8–18 sp`), and **Day of week / date** (`8–18 sp`).
+  - Separate font size sliders (with live preview and Reset) for **Time** (`14–64 sp`), **Place / city name** (`8–36 sp`), and **Day of week / date** (`8–36 sp`).
 - **Dual-City Live Clocks & Dates**:
   - **City 1 (Current Location):** Uses your device's local time & date and resolves your city via Android `LocationManager` + `Geocoder` (no Google Play Services required).
   - **City 2 (Custom City):** Pick from **40 built-in major world cities** or search any city worldwide via the Open-Meteo Geocoding API.
