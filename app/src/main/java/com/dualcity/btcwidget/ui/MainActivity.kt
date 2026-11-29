@@ -21,20 +21,18 @@ class MainActivity : ComponentActivity() {
                 WidgetConfigScreen(
                     appWidgetId = WidgetPreferences.DEFAULT_WIDGET_ID,
                     isWidgetConfiguration = false,
-                    onSave = { config ->
+                    onConfigChanged = { config ->
                         val prefs = WidgetPreferences(this)
                         val manager = AppWidgetManager.getInstance(this)
                         val ids = manager.getAppWidgetIds(
                             ComponentName(this, DualCityBtcWidgetProvider::class.java)
                         )
                         prefs.saveConfig(config, WidgetPreferences.DEFAULT_WIDGET_ID)
-                        // Also propagate to existing widget instances when editing from the main app
                         ids.forEach { id -> prefs.saveConfig(config, id) }
                         DualCityBtcWidgetProvider.updateAllWidgets(this)
                         WidgetRefreshWorker.schedulePeriodicRefresh(this)
-                        WidgetRefreshWorker.enqueueImmediateRefresh(this)
-                        Toast.makeText(this, "Widget settings saved", Toast.LENGTH_SHORT).show()
                     },
+                    onBack = { finish() },
                     onPinWidget = {
                         requestPinHomeScreenWidget()
                     }

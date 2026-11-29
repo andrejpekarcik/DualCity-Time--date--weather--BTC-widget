@@ -18,23 +18,32 @@ class WidgetConfigActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Default to CANCELED if user backs out of adding a new widget
-        setResult(RESULT_CANCELED)
-
         appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
+
+        // Settings auto-save immediately, so mark configuration OK up front so Back keeps the widget
+        val resultIntent = Intent().apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        }
+        setResult(RESULT_OK, resultIntent)
+
+        // Ensure a newly added widget renders and schedules background sync right away
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            WidgetRenderer.updateWidget(this, AppWidgetManager.getInstance(this), appWidgetId)
+        }
+        WidgetRefreshWorker.schedulePeriodicRefresh(this)
+        WidgetRefreshWorker.enqueueImmediateRefresh(this)
 
         setContent {
             MaterialTheme {
                 WidgetConfigScreen(
                     appWidgetId = appWidgetId,
                     isWidgetConfiguration = true,
-                    onSave = { config ->
+                    onConfigChanged = { config ->
                         val prefs = WidgetPreferences(this)
                         prefs.saveConfig(config, appWidgetId)
-
                         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                             WidgetRenderer.updateWidget(
                                 this,
@@ -44,16 +53,9 @@ class WidgetConfigActivity : ComponentActivity() {
                         } else {
                             DualCityBtcWidgetProvider.updateAllWidgets(this)
                         }
-
                         WidgetRefreshWorker.schedulePeriodicRefresh(this)
-                        WidgetRefreshWorker.enqueueImmediateRefresh(this)
-
-                        val resultIntent = Intent().apply {
-                            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                        }
-                        setResult(RESULT_OK, resultIntent)
-                        finish()
-                    }
+                    },
+                    onBack = { finish() }
                 )
             }
         }

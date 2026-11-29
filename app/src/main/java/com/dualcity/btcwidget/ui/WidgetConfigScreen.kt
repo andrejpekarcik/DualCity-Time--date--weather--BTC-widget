@@ -2,6 +2,7 @@ package com.dualcity.btcwidget.ui
 
 import android.Manifest
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -24,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.LocationOn
@@ -98,7 +100,8 @@ import kotlin.math.roundToInt
 fun WidgetConfigScreen(
     appWidgetId: Int,
     isWidgetConfiguration: Boolean,
-    onSave: (WidgetConfig) -> Unit,
+    onConfigChanged: (WidgetConfig) -> Unit,
+    onBack: () -> Unit,
     onPinWidget: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -115,6 +118,11 @@ fun WidgetConfigScreen(
     var isResolvingCity by remember { mutableStateOf(false) }
     var cityStatusError by remember { mutableStateOf<String?>(null) }
 
+    val applyConfig: (WidgetConfig) -> Unit = { updated ->
+        config = updated
+        onConfigChanged(updated)
+    }
+
     suspend fun resolveAndApplyCity(query: String): WidgetConfig {
         val trimmed = query.trim()
         if (trimmed.length < 2) {
@@ -130,11 +138,12 @@ fun WidgetConfigScreen(
 
         if (matched != null) {
             val updated = config.copy(secondCity = matched)
-            config = updated
+            applyConfig(updated)
             OpenMeteoClient.fetchCurrentWeather(matched.latitude, matched.longitude)
                 .onSuccess { wx ->
                     prefs.saveWeatherForCoords(matched.latitude, matched.longitude, wx)
                     widgetState = widgetState.copy(secondCity = matched, secondWeather = wx)
+                    onConfigChanged(updated)
                 }
             return updated
         } else {
@@ -143,17 +152,18 @@ fun WidgetConfigScreen(
         }
     }
 
-    val saveWithCityResolution: (afterSave: (() -> Unit)?) -> Unit = { afterSave ->
+    val flushCityAndRun: (afterFlush: () -> Unit) -> Unit = { afterFlush ->
         scope.launch {
             val trimmed = cityInput.trim()
-            val finalConfig = if (trimmed.length >= 2 && !trimmed.equals(config.secondCity.name, ignoreCase = true)) {
+            if (trimmed.length >= 2 && !trimmed.equals(config.secondCity.name, ignoreCase = true)) {
                 resolveAndApplyCity(trimmed)
-            } else {
-                config
             }
-            onSave(finalConfig)
-            afterSave?.invoke()
+            afterFlush()
         }
+    }
+
+    BackHandler(enabled = !isResolvingCity) {
+        flushCityAndRun(onBack)
     }
 
     val triggerRefresh: () -> Unit = {
@@ -200,6 +210,17 @@ fun WidgetConfigScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    IconButton(
+                        onClick = { flushCityAndRun(onBack) },
+                        enabled = !isResolvingCity
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
                 title = {
                     Text(
                         text = if (isWidgetConfiguration) "Configure 4×2 Widget" else "DualCity BTC Widget",
@@ -221,30 +242,22 @@ fun WidgetConfigScreen(
             )
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    if (!isWidgetConfiguration && onPinWidget != null) {
-                        OutlinedButton(
-                            onClick = { saveWithCityResolution(onPinWidget) },
+            if (!isWidgetConfiguration && onPinWidget != null) {
+                Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Button(
+                            onClick = { flushCityAndRun(onPinWidget) },
                             enabled = !isResolvingCity,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Pin 4×2 Widget")
                         }
-                    }
-                    Button(
-                        onClick = { saveWithCityResolution(null) },
-                        enabled = !isResolvingCity,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(if (isWidgetConfiguration) "Save & Apply" else "Save Settings")
                     }
                 }
             }
@@ -453,7 +466,7 @@ fun WidgetConfigScreen(
                                 FilterChip(
                                     selected = config.theme == WidgetTheme.LIGHT,
                                     onClick = {
-                                        config = config.copy(theme = WidgetTheme.LIGHT)
+                                        applyConfig(config.copy(theme = WidgetTheme.LIGHT))
                                         previewDarkBackdrop = true
                                     },
                                     label = { Text("Light") }
@@ -461,7 +474,7 @@ fun WidgetConfigScreen(
                                 FilterChip(
                                     selected = config.theme == WidgetTheme.DARK,
                                     onClick = {
-                                        config = config.copy(theme = WidgetTheme.DARK)
+                                        applyConfig(config.copy(theme = WidgetTheme.DARK))
                                         previewDarkBackdrop = false
                                     },
                                     label = { Text("Dark") }
@@ -477,12 +490,12 @@ fun WidgetConfigScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(
                                     selected = config.tempUnit == TemperatureUnit.CELSIUS,
-                                    onClick = { config = config.copy(tempUnit = TemperatureUnit.CELSIUS) },
+                                    onClick = { applyConfig(config.copy(tempUnit = TemperatureUnit.CELSIUS)) },
                                     label = { Text("°C") }
                                 )
                                 FilterChip(
                                     selected = config.tempUnit == TemperatureUnit.FAHRENHEIT,
-                                    onClick = { config = config.copy(tempUnit = TemperatureUnit.FAHRENHEIT) },
+                                    onClick = { applyConfig(config.copy(tempUnit = TemperatureUnit.FAHRENHEIT)) },
                                     label = { Text("°F") }
                                 )
                             }
@@ -522,12 +535,14 @@ fun WidgetConfigScreen(
                             )
                             TextButton(
                                 onClick = {
-                                    config = config.copy(
-                                        timeFontSizeSp = WidgetFontSizes.TIME_DEFAULT_SP,
-                                        placeFontSizeSp = WidgetFontSizes.PLACE_DEFAULT_SP,
-                                        dateFontSizeSp = WidgetFontSizes.DATE_DEFAULT_SP,
-                                        weatherFontSizeSp = WidgetFontSizes.WEATHER_DEFAULT_SP,
-                                        btcFontSizeSp = WidgetFontSizes.BTC_DEFAULT_SP
+                                    applyConfig(
+                                        config.copy(
+                                            timeFontSizeSp = WidgetFontSizes.TIME_DEFAULT_SP,
+                                            placeFontSizeSp = WidgetFontSizes.PLACE_DEFAULT_SP,
+                                            dateFontSizeSp = WidgetFontSizes.DATE_DEFAULT_SP,
+                                            weatherFontSizeSp = WidgetFontSizes.WEATHER_DEFAULT_SP,
+                                            btcFontSizeSp = WidgetFontSizes.BTC_DEFAULT_SP
+                                        )
                                     )
                                 }
                             ) {
@@ -540,35 +555,35 @@ fun WidgetConfigScreen(
                             valueSp = config.timeFontSizeSp,
                             minSp = WidgetFontSizes.TIME_MIN_SP,
                             maxSp = WidgetFontSizes.TIME_MAX_SP,
-                            onValueChange = { config = config.copy(timeFontSizeSp = it) }
+                            onValueChange = { applyConfig(config.copy(timeFontSizeSp = it)) }
                         )
                         FontSizeSliderRow(
                             label = "Place (city)",
                             valueSp = config.placeFontSizeSp,
                             minSp = WidgetFontSizes.PLACE_MIN_SP,
                             maxSp = WidgetFontSizes.PLACE_MAX_SP,
-                            onValueChange = { config = config.copy(placeFontSizeSp = it) }
+                            onValueChange = { applyConfig(config.copy(placeFontSizeSp = it)) }
                         )
                         FontSizeSliderRow(
                             label = "Day of week / date",
                             valueSp = config.dateFontSizeSp,
                             minSp = WidgetFontSizes.DATE_MIN_SP,
                             maxSp = WidgetFontSizes.DATE_MAX_SP,
-                            onValueChange = { config = config.copy(dateFontSizeSp = it) }
+                            onValueChange = { applyConfig(config.copy(dateFontSizeSp = it)) }
                         )
                         FontSizeSliderRow(
                             label = "Weather",
                             valueSp = config.weatherFontSizeSp,
                             minSp = WidgetFontSizes.WEATHER_MIN_SP,
                             maxSp = WidgetFontSizes.WEATHER_MAX_SP,
-                            onValueChange = { config = config.copy(weatherFontSizeSp = it) }
+                            onValueChange = { applyConfig(config.copy(weatherFontSizeSp = it)) }
                         )
                         FontSizeSliderRow(
                             label = "BTC ticker",
                             valueSp = config.btcFontSizeSp,
                             minSp = WidgetFontSizes.BTC_MIN_SP,
                             maxSp = WidgetFontSizes.BTC_MAX_SP,
-                            onValueChange = { config = config.copy(btcFontSizeSp = it) }
+                            onValueChange = { applyConfig(config.copy(btcFontSizeSp = it)) }
                         )
                     }
                 }
