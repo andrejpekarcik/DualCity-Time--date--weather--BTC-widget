@@ -54,6 +54,12 @@ class WidgetPreferences(context: Context) {
         val dateFontSp = WidgetFontSizes.clampDate(
             prefs.getInt("${effectivePrefix}font_date_sp", WidgetFontSizes.DATE_DEFAULT_SP)
         )
+        val weatherFontSp = WidgetFontSizes.clampWeather(
+            prefs.getInt("${effectivePrefix}font_weather_sp", WidgetFontSizes.WEATHER_DEFAULT_SP)
+        )
+        val btcFontSp = WidgetFontSizes.clampBtc(
+            prefs.getInt("${effectivePrefix}font_btc_sp", WidgetFontSizes.BTC_DEFAULT_SP)
+        )
 
         return WidgetConfig(
             secondCity = secondCity,
@@ -61,7 +67,9 @@ class WidgetPreferences(context: Context) {
             tempUnit = unit,
             timeFontSizeSp = timeFontSp,
             placeFontSizeSp = placeFontSp,
-            dateFontSizeSp = dateFontSp
+            dateFontSizeSp = dateFontSp,
+            weatherFontSizeSp = weatherFontSp,
+            btcFontSizeSp = btcFontSp
         )
     }
 
@@ -89,6 +97,8 @@ class WidgetPreferences(context: Context) {
             .remove("${prefix}font_time_sp")
             .remove("${prefix}font_place_sp")
             .remove("${prefix}font_date_sp")
+            .remove("${prefix}font_weather_sp")
+            .remove("${prefix}font_btc_sp")
             .apply()
     }
 
@@ -109,6 +119,8 @@ class WidgetPreferences(context: Context) {
             .putInt("${prefix}font_time_sp", WidgetFontSizes.clampTime(config.timeFontSizeSp))
             .putInt("${prefix}font_place_sp", WidgetFontSizes.clampPlace(config.placeFontSizeSp))
             .putInt("${prefix}font_date_sp", WidgetFontSizes.clampDate(config.dateFontSizeSp))
+            .putInt("${prefix}font_weather_sp", WidgetFontSizes.clampWeather(config.weatherFontSizeSp))
+            .putInt("${prefix}font_btc_sp", WidgetFontSizes.clampBtc(config.btcFontSizeSp))
     }
 
     fun saveCurrentLocation(location: ResolvedLocation) {

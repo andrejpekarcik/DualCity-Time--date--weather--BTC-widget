@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -524,7 +525,9 @@ fun WidgetConfigScreen(
                                     config = config.copy(
                                         timeFontSizeSp = WidgetFontSizes.TIME_DEFAULT_SP,
                                         placeFontSizeSp = WidgetFontSizes.PLACE_DEFAULT_SP,
-                                        dateFontSizeSp = WidgetFontSizes.DATE_DEFAULT_SP
+                                        dateFontSizeSp = WidgetFontSizes.DATE_DEFAULT_SP,
+                                        weatherFontSizeSp = WidgetFontSizes.WEATHER_DEFAULT_SP,
+                                        btcFontSizeSp = WidgetFontSizes.BTC_DEFAULT_SP
                                     )
                                 }
                             ) {
@@ -552,6 +555,20 @@ fun WidgetConfigScreen(
                             minSp = WidgetFontSizes.DATE_MIN_SP,
                             maxSp = WidgetFontSizes.DATE_MAX_SP,
                             onValueChange = { config = config.copy(dateFontSizeSp = it) }
+                        )
+                        FontSizeSliderRow(
+                            label = "Weather",
+                            valueSp = config.weatherFontSizeSp,
+                            minSp = WidgetFontSizes.WEATHER_MIN_SP,
+                            maxSp = WidgetFontSizes.WEATHER_MAX_SP,
+                            onValueChange = { config = config.copy(weatherFontSizeSp = it) }
+                        )
+                        FontSizeSliderRow(
+                            label = "BTC ticker",
+                            valueSp = config.btcFontSizeSp,
+                            minSp = WidgetFontSizes.BTC_MIN_SP,
+                            maxSp = WidgetFontSizes.BTC_MAX_SP,
+                            onValueChange = { config = config.copy(btcFontSizeSp = it) }
                         )
                     }
                 }
@@ -630,16 +647,17 @@ private fun TransparentWidgetPreview(
                             modifier = Modifier.weight(1f)
                         )
                         val wx1 = state.currentWeather
+                        val weatherIconSize = (config.weatherFontSizeSp * 1.33f).coerceIn(12f, 48f).dp
                         Icon(
                             painter = painterResource(WeatherIconMapper.iconRes(wx1?.weatherCode, wx1?.isDay ?: true)),
                             contentDescription = null,
                             tint = Color.Unspecified,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(weatherIconSize)
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = wx1?.let { WidgetFormatters.formatTemperature(it.temperatureC, config.tempUnit) } ?: "21°",
-                            style = TextStyle(color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, shadow = shadow)
+                            style = TextStyle(color = primaryColor, fontSize = config.weatherFontSizeSp.sp, fontWeight = FontWeight.Bold, shadow = shadow)
                         )
                     }
                     Text(
@@ -669,16 +687,17 @@ private fun TransparentWidgetPreview(
                             modifier = Modifier.weight(1f)
                         )
                         val wx2 = state.secondWeather
+                        val weatherIconSize = (config.weatherFontSizeSp * 1.33f).coerceIn(12f, 48f).dp
                         Icon(
                             painter = painterResource(WeatherIconMapper.iconRes(wx2?.weatherCode, wx2?.isDay ?: true)),
                             contentDescription = null,
                             tint = Color.Unspecified,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(weatherIconSize)
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = wx2?.let { WidgetFormatters.formatTemperature(it.temperatureC, config.tempUnit) } ?: "16°",
-                            style = TextStyle(color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, shadow = shadow)
+                            style = TextStyle(color = primaryColor, fontSize = config.weatherFontSizeSp.sp, fontWeight = FontWeight.Bold, shadow = shadow)
                         )
                     }
                     Text(
@@ -707,17 +726,23 @@ private fun TransparentWidgetPreview(
                 ?: listOf(91200.0, 92400.0, 91900.0, 94200.0, 96420.0)
             val changeColor = Color(SparklineRenderer.sparkColor(isPositive, config.theme))
 
+            val btcSp = config.btcFontSizeSp.toFloat()
+            val btcLabelSp = (btcSp * 0.72f).coerceAtLeast(7f)
+            val btcChangeSp = (btcSp * 0.80f).coerceAtLeast(8f)
+            val sparkW = (btcSp * 3.85f).coerceIn(36f, 96f).dp
+            val sparkH = (btcSp * 1.43f).coerceIn(14f, 44f).dp
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(26.dp),
+                    .heightIn(min = 26.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "₿",
                     style = TextStyle(
                         color = if (isLightText) Color(0xFFF7931A) else Color(0xFFD97706),
-                        fontSize = 14.sp,
+                        fontSize = btcSp.sp,
                         fontWeight = FontWeight.Bold,
                         shadow = shadow
                     )
@@ -725,24 +750,28 @@ private fun TransparentWidgetPreview(
                 Spacer(modifier = Modifier.width(3.dp))
                 Text(
                     text = "BTC",
-                    style = TextStyle(color = secondaryColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, shadow = shadow)
+                    style = TextStyle(color = secondaryColor, fontSize = btcLabelSp.sp, fontWeight = FontWeight.Bold, shadow = shadow)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = btcPrice,
-                    style = TextStyle(color = primaryColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, shadow = shadow)
+                    style = TextStyle(color = primaryColor, fontSize = btcSp.sp, fontWeight = FontWeight.Bold, shadow = shadow),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = btcChange,
-                    style = TextStyle(color = changeColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, shadow = shadow)
+                    style = TextStyle(color = changeColor, fontSize = btcChangeSp.sp, fontWeight = FontWeight.Bold, shadow = shadow),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.weight(1f))
 
                 PreviewSparkline(
                     values = sparkPoints,
                     strokeColor = changeColor,
-                    modifier = Modifier.size(width = 54.dp, height = 20.dp)
+                    modifier = Modifier.size(width = sparkW, height = sparkH)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(

@@ -63,9 +63,10 @@
 
                 <ImageView
                     android:id="@+id/city1_weather_icon"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
+                    android:adjustViewBounds="true"
                     android:contentDescription="@string/cd_weather_icon"
                     android:src="@drawable/ic_weather_sun" />
 
@@ -151,9 +152,10 @@
 
                 <ImageView
                     android:id="@+id/city2_weather_icon"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
+                    android:adjustViewBounds="true"
                     android:contentDescription="@string/cd_weather_icon"
                     android:src="@drawable/ic_weather_partly_cloudy_day" />
 
@@ -212,9 +214,10 @@
     <LinearLayout
         android:id="@+id/btc_container"
         android:layout_width="match_parent"
-        android:layout_height="26dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:gravity="center_vertical"
+        android:minHeight="26dp"
         android:orientation="horizontal">
 
         <TextView
@@ -281,9 +284,10 @@
 
         <ImageView
             android:id="@+id/btc_sparkline"
-            android:layout_width="54dp"
-            android:layout_height="20dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
+            android:adjustViewBounds="true"
             android:contentDescription="@string/cd_btc_sparkline"
             android:scaleType="fitXY" />
 

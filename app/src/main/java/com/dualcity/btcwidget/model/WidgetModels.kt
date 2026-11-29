@@ -67,9 +67,19 @@ object WidgetFontSizes {
     const val DATE_MAX_SP = 36
     const val DATE_DEFAULT_SP = 11
 
+    const val WEATHER_MIN_SP = 8
+    const val WEATHER_MAX_SP = 36
+    const val WEATHER_DEFAULT_SP = 12
+
+    const val BTC_MIN_SP = 8
+    const val BTC_MAX_SP = 36
+    const val BTC_DEFAULT_SP = 14
+
     fun clampTime(sp: Int): Int = sp.coerceIn(TIME_MIN_SP, TIME_MAX_SP)
     fun clampPlace(sp: Int): Int = sp.coerceIn(PLACE_MIN_SP, PLACE_MAX_SP)
     fun clampDate(sp: Int): Int = sp.coerceIn(DATE_MIN_SP, DATE_MAX_SP)
+    fun clampWeather(sp: Int): Int = sp.coerceIn(WEATHER_MIN_SP, WEATHER_MAX_SP)
+    fun clampBtc(sp: Int): Int = sp.coerceIn(BTC_MIN_SP, BTC_MAX_SP)
 }
 
 data class WidgetConfig(
@@ -78,7 +88,9 @@ data class WidgetConfig(
     val tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
     val timeFontSizeSp: Int = WidgetFontSizes.TIME_DEFAULT_SP,
     val placeFontSizeSp: Int = WidgetFontSizes.PLACE_DEFAULT_SP,
-    val dateFontSizeSp: Int = WidgetFontSizes.DATE_DEFAULT_SP
+    val dateFontSizeSp: Int = WidgetFontSizes.DATE_DEFAULT_SP,
+    val weatherFontSizeSp: Int = WidgetFontSizes.WEATHER_DEFAULT_SP,
+    val btcFontSizeSp: Int = WidgetFontSizes.BTC_DEFAULT_SP
 )
 
 data class WidgetState(

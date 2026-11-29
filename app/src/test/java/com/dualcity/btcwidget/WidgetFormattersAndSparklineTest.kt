@@ -61,10 +61,12 @@ class WidgetFormattersAndSparklineTest {
     }
 
     @Test
-    fun clampsFontSizesForTimePlaceAndDateWithinBounds() {
+    fun clampsFontSizesForAllWidgetElementsWithinBounds() {
         assertEquals(64, WidgetFontSizes.TIME_MAX_SP)
         assertEquals(36, WidgetFontSizes.PLACE_MAX_SP)
         assertEquals(36, WidgetFontSizes.DATE_MAX_SP)
+        assertEquals(36, WidgetFontSizes.WEATHER_MAX_SP)
+        assertEquals(36, WidgetFontSizes.BTC_MAX_SP)
 
         assertEquals(WidgetFontSizes.TIME_MIN_SP, WidgetFontSizes.clampTime(4))
         assertEquals(WidgetFontSizes.TIME_MAX_SP, WidgetFontSizes.clampTime(99))
@@ -77,5 +79,13 @@ class WidgetFormattersAndSparklineTest {
         assertEquals(WidgetFontSizes.DATE_MIN_SP, WidgetFontSizes.clampDate(1))
         assertEquals(WidgetFontSizes.DATE_MAX_SP, WidgetFontSizes.clampDate(50))
         assertEquals(24, WidgetFontSizes.clampDate(24))
+
+        assertEquals(WidgetFontSizes.WEATHER_MIN_SP, WidgetFontSizes.clampWeather(1))
+        assertEquals(WidgetFontSizes.WEATHER_MAX_SP, WidgetFontSizes.clampWeather(60))
+        assertEquals(20, WidgetFontSizes.clampWeather(20))
+
+        assertEquals(WidgetFontSizes.BTC_MIN_SP, WidgetFontSizes.clampBtc(2))
+        assertEquals(WidgetFontSizes.BTC_MAX_SP, WidgetFontSizes.clampBtc(60))
+        assertEquals(22, WidgetFontSizes.clampBtc(22))
     }
 }
