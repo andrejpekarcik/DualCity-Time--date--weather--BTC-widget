@@ -2,11 +2,13 @@ package com.dualcity.btcwidget.ui
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
+import androidx.activity.enableEdgeToEdge
 import com.dualcity.btcwidget.data.WidgetPreferences
 import com.dualcity.btcwidget.widget.DualCityBtcWidgetProvider
 import com.dualcity.btcwidget.worker.WidgetRefreshWorker
@@ -15,9 +17,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
 
         setContent {
-            MaterialTheme {
+            DualCityBtcTheme {
                 WidgetConfigScreen(
                     appWidgetId = WidgetPreferences.DEFAULT_WIDGET_ID,
                     isWidgetConfiguration = false,
