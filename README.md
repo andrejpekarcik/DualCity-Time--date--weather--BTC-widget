@@ -17,7 +17,7 @@ An Android home screen widget (fixed **4×2**, fully transparent) displaying liv
 - **Fixed 4×2 Transparent Home Screen Widget**:
   - `0%` transparent background (`@android:color/transparent`) locked to `4×2` cells (`resizeMode="none"`).
   - Configurable **Light** (white text with dark drop shadow) and **Dark** (charcoal text with light halo shadow) themes for crisp legibility on any wallpaper.
-  - Separate resize sliders (with live preview and Reset) for **Time** (`14–64 sp`), **Place / city name** (`8–36 sp`), **Day of week / date** (`8–36 sp`), **Weather** (`8–36 sp`, scales temperature + icon), and **BTC ticker** (`8–36 sp`, scales price, change, and sparkline).
+  - Separate resize sliders (with Reset) for **Time** (`14–64 sp`), **Place / city name** (`8–36 sp`), **Day of week / date** (`8–36 sp`), **Weather** (`8–36 sp`, scales temperature + icon), and **BTC ticker** (`8–36 sp`, scales price, change, and sparkline).
 - **Dual-City Live Clocks & Dates**:
   - **City 1 (Current Location):** Uses your device's local time & date and resolves your city via Android `LocationManager` + `Geocoder` (no Google Play Services required).
   - **City 2 (Custom City):** Enter any city name in the textbox; automatically resolves coordinates, timezone, and live weather via the Open-Meteo Geocoding API.
@@ -28,8 +28,8 @@ An Android home screen widget (fixed **4×2**, fully transparent) displaying liv
 - **BTC/USD Bottom Strip**:
   - Displays current BTC/USD price, color-coded daily `%` change (green/red), and an anti-aliased **5-day Canvas sparkline**.
   - One-tap manual refresh (`↻`) plus automatic 30-minute background updates via `WorkManager`.
-- **Jetpack Compose Configuration UI**:
-  - Live transparent 4×2 preview over switchable dark/light wallpaper gradients.
+- **Jetpack Compose Configuration UI (Dark Mode)**:
+  - Every toggle, slider, and city change auto-saves immediately to the home screen widget.
   - One-tap **Pin 4×2 Widget** button (Android 8.0+ launchers) and tap-the-widget reconfiguration.
 
 ## Data Sources
@@ -63,9 +63,10 @@ app/src/
 │   │   ├── model/
 │   │   │   └── WidgetModels.kt           # Domain models & temperature/price formatters
 │   │   ├── ui/
+│   │   │   ├── AppTheme.kt               # Dark Material 3 theme
 │   │   │   ├── MainActivity.kt           # App entry point + Pin Widget action
 │   │   │   ├── WidgetConfigActivity.kt   # AppWidget configuration activity
-│   │   │   └── WidgetConfigScreen.kt     # Compose settings + live transparent preview
+│   │   │   └── WidgetConfigScreen.kt     # Auto-saving Compose settings screen
 │   │   ├── widget/
 │   │   │   ├── DualCityBtcWidgetProvider.kt
 │   │   │   ├── SparklineRenderer.kt      # Canvas 5-day sparkline renderer
