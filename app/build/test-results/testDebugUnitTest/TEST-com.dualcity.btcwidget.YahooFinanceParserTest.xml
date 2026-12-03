@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.dualcity.btcwidget.YahooFinanceParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:02:52.247Z" hostname="sandbox" time="0.005">
+<testsuite name="com.dualcity.btcwidget.YahooFinanceParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:06:53.352Z" hostname="sandbox" time="0.004">
   <properties/>
   <testcase name="prefersExplicitPreviousCloseWhenProvided" classname="com.dualcity.btcwidget.YahooFinanceParserTest" time="0.003"/>
-  <testcase name="handlesNullTailCloseAndNegativeChange" classname="com.dualcity.btcwidget.YahooFinanceParserTest" time="0.002"/>
+  <testcase name="handlesNullTailCloseAndNegativeChange" classname="com.dualcity.btcwidget.YahooFinanceParserTest" time="0.001"/>
   <testcase name="parsesFiveDayBtcChartPayloadWithDailyChangeAndSparkline" classname="com.dualcity.btcwidget.YahooFinanceParserTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
