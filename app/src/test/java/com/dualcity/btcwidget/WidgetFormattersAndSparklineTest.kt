@@ -91,13 +91,21 @@ class WidgetFormattersAndSparklineTest {
     }
 
     @Test
-    fun resolvesBtcRefreshIntervalFromMinutesAndEnforcesWorkManagerMinimum() {
+    fun resolvesBtcRefreshIntervalFromMinutesAndClassifiesSubPeriodic() {
+        assertEquals(BtcRefreshInterval.MIN_1, BtcRefreshInterval.fromMinutes(1L))
+        assertEquals(BtcRefreshInterval.MIN_3, BtcRefreshInterval.fromMinutes(3L))
+        assertEquals(BtcRefreshInterval.MIN_5, BtcRefreshInterval.fromMinutes(5L))
         assertEquals(BtcRefreshInterval.MIN_15, BtcRefreshInterval.fromMinutes(15L))
         assertEquals(BtcRefreshInterval.MIN_30, BtcRefreshInterval.fromMinutes(30L))
         assertEquals(BtcRefreshInterval.HOUR_1, BtcRefreshInterval.fromMinutes(60L))
         assertEquals(BtcRefreshInterval.HOUR_3, BtcRefreshInterval.fromMinutes(180L))
         assertEquals(BtcRefreshInterval.HOUR_6, BtcRefreshInterval.fromMinutes(360L))
         assertEquals(BtcRefreshInterval.DEFAULT, BtcRefreshInterval.fromMinutes(999L))
-        assertTrue(BtcRefreshInterval.entries.all { it.minutes >= 15L })
+
+        assertTrue(BtcRefreshInterval.MIN_1.isSubPeriodic)
+        assertTrue(BtcRefreshInterval.MIN_3.isSubPeriodic)
+        assertTrue(BtcRefreshInterval.MIN_5.isSubPeriodic)
+        assertTrue(!BtcRefreshInterval.MIN_15.isSubPeriodic)
+        assertTrue(!BtcRefreshInterval.MIN_30.isSubPeriodic)
     }
 }

@@ -16,11 +16,17 @@ enum class TemperatureUnit {
 }
 
 enum class BtcRefreshInterval(val minutes: Long, val label: String) {
+    MIN_1(1L, "1m"),
+    MIN_3(3L, "3m"),
+    MIN_5(5L, "5m"),
     MIN_15(15L, "15m"),
     MIN_30(30L, "30m"),
     HOUR_1(60L, "1h"),
     HOUR_3(180L, "3h"),
     HOUR_6(360L, "6h");
+
+    val isSubPeriodic: Boolean
+        get() = minutes < 15L
 
     companion object {
         val DEFAULT = MIN_30

@@ -33,7 +33,15 @@ class WidgetRefreshWorker(
     override suspend fun doWork(): Result {
         val mode = inputData.getString(KEY_REFRESH_MODE) ?: MODE_ALL
         val succeeded = when (mode) {
-            MODE_BTC -> refreshBtcOnly(applicationContext)
+            MODE_BTC -> {
+                val ok = refreshBtcOnly(applicationContext)
+                val interval = WidgetPreferences(applicationContext).getBtcRefreshInterval()
+                if (interval.isSubPeriodic && hasActiveWidgets(applicationContext)) {
+                    enqueueNextChainedBtcRefresh(applicationContext, interval)
+                    return Result.success()
+                }
+                ok
+            }
             MODE_WEATHER -> refreshWeatherOnly(applicationContext, requestFreshLocation = true)
             else -> refreshAllData(applicationContext, requestFreshLocation = true)
         }
@@ -44,6 +52,7 @@ class WidgetRefreshWorker(
         private const val LEGACY_PERIODIC_WORK_NAME = "dual_city_btc_periodic_refresh"
         private const val PERIODIC_WEATHER_WORK_NAME = "dual_city_btc_periodic_weather_refresh"
         private const val PERIODIC_BTC_WORK_NAME = "dual_city_btc_periodic_btc_refresh"
+        private const val CHAINED_BTC_WORK_NAME = "dual_city_btc_chained_btc_refresh"
         private const val IMMEDIATE_WORK_NAME = "dual_city_btc_immediate_refresh"
 
         private const val KEY_REFRESH_MODE = "refresh_mode"
@@ -81,23 +90,56 @@ class WidgetRefreshWorker(
         }
 
         fun scheduleBtcRefresh(context: Context, interval: BtcRefreshInterval) {
+            val workManager = WorkManager.getInstance(context.applicationContext)
+            if (interval.isSubPeriodic) {
+                workManager.cancelUniqueWork(PERIODIC_BTC_WORK_NAME)
+                enqueueNextChainedBtcRefresh(context, interval)
+            } else {
+                workManager.cancelUniqueWork(CHAINED_BTC_WORK_NAME)
+                val constraints = Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+
+                val btcRequest = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
+                    interval.minutes,
+                    TimeUnit.MINUTES
+                )
+                    .setConstraints(constraints)
+                    .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_BTC))
+                    .build()
+
+                workManager.enqueueUniquePeriodicWork(
+                    PERIODIC_BTC_WORK_NAME,
+                    ExistingPeriodicWorkPolicy.UPDATE,
+                    btcRequest
+                )
+            }
+        }
+
+        private fun enqueueNextChainedBtcRefresh(context: Context, interval: BtcRefreshInterval) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
 
-            val btcRequest = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
-                interval.minutes,
-                TimeUnit.MINUTES
-            )
+            val request = OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                .setInitialDelay(interval.minutes, TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_BTC))
                 .build()
 
-            WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
-                PERIODIC_BTC_WORK_NAME,
-                ExistingPeriodicWorkPolicy.UPDATE,
-                btcRequest
+            WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+                CHAINED_BTC_WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                request
             )
+        }
+
+        private fun hasActiveWidgets(context: Context): Boolean {
+            val manager = AppWidgetManager.getInstance(context.applicationContext)
+            val ids = manager.getAppWidgetIds(
+                ComponentName(context.applicationContext, DualCityBtcWidgetProvider::class.java)
+            )
+            return ids.isNotEmpty()
         }
 
         fun cancelPeriodicRefresh(context: Context) {
@@ -105,6 +147,7 @@ class WidgetRefreshWorker(
             workManager.cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
             workManager.cancelUniqueWork(PERIODIC_WEATHER_WORK_NAME)
             workManager.cancelUniqueWork(PERIODIC_BTC_WORK_NAME)
+            workManager.cancelUniqueWork(CHAINED_BTC_WORK_NAME)
         }
 
         fun enqueueImmediateRefresh(context: Context) {

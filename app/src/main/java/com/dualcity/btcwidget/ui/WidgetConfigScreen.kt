@@ -481,7 +481,11 @@ fun WidgetConfigScreen(
                             }
                         }
                         Text(
-                            text = "How often BTC/USD refreshes from Yahoo Finance in the background (tap ↻ on the widget anytime).",
+                            text = if (config.btcRefreshInterval.isSubPeriodic) {
+                                "Uses chained background updates every ${config.btcRefreshInterval.label}; Android Doze may throttle while the screen is off."
+                            } else {
+                                "How often BTC/USD refreshes from Yahoo Finance in the background (tap ↻ on the widget anytime)."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
