@@ -15,6 +15,21 @@ enum class TemperatureUnit {
     FAHRENHEIT
 }
 
+enum class BtcRefreshInterval(val minutes: Long, val label: String) {
+    MIN_15(15L, "15m"),
+    MIN_30(30L, "30m"),
+    HOUR_1(60L, "1h"),
+    HOUR_3(180L, "3h"),
+    HOUR_6(360L, "6h");
+
+    companion object {
+        val DEFAULT = MIN_30
+
+        fun fromMinutes(minutes: Long): BtcRefreshInterval =
+            entries.firstOrNull { it.minutes == minutes } ?: DEFAULT
+    }
+}
+
 data class CityOption(
     val name: String,
     val country: String,
@@ -90,7 +105,8 @@ data class WidgetConfig(
     val placeFontSizeSp: Int = WidgetFontSizes.PLACE_DEFAULT_SP,
     val dateFontSizeSp: Int = WidgetFontSizes.DATE_DEFAULT_SP,
     val weatherFontSizeSp: Int = WidgetFontSizes.WEATHER_DEFAULT_SP,
-    val btcFontSizeSp: Int = WidgetFontSizes.BTC_DEFAULT_SP
+    val btcFontSizeSp: Int = WidgetFontSizes.BTC_DEFAULT_SP,
+    val btcRefreshInterval: BtcRefreshInterval = BtcRefreshInterval.DEFAULT
 )
 
 data class WidgetState(

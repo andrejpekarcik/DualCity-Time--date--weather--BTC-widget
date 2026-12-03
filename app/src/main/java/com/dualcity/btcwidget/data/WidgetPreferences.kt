@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
 import com.dualcity.btcwidget.model.BtcQuote
+import com.dualcity.btcwidget.model.BtcRefreshInterval
 import com.dualcity.btcwidget.model.CityOption
 import com.dualcity.btcwidget.model.TemperatureUnit
 import com.dualcity.btcwidget.model.WeatherSnapshot
@@ -60,6 +61,7 @@ class WidgetPreferences(context: Context) {
         val btcFontSp = WidgetFontSizes.clampBtc(
             prefs.getInt("${effectivePrefix}font_btc_sp", WidgetFontSizes.BTC_DEFAULT_SP)
         )
+        val btcRefreshInterval = getBtcRefreshInterval()
 
         return WidgetConfig(
             secondCity = secondCity,
@@ -69,8 +71,14 @@ class WidgetPreferences(context: Context) {
             placeFontSizeSp = placeFontSp,
             dateFontSizeSp = dateFontSp,
             weatherFontSizeSp = weatherFontSp,
-            btcFontSizeSp = btcFontSp
+            btcFontSizeSp = btcFontSp,
+            btcRefreshInterval = btcRefreshInterval
         )
+    }
+
+    fun getBtcRefreshInterval(): BtcRefreshInterval {
+        val minutes = prefs.getLong(KEY_BTC_REFRESH_MINUTES, BtcRefreshInterval.DEFAULT.minutes)
+        return BtcRefreshInterval.fromMinutes(minutes)
     }
 
     fun saveConfig(config: WidgetConfig, appWidgetId: Int = DEFAULT_WIDGET_ID) {
@@ -80,6 +88,7 @@ class WidgetPreferences(context: Context) {
         if (appWidgetId != DEFAULT_WIDGET_ID) {
             writeConfigWithPrefix(editor, configPrefix(DEFAULT_WIDGET_ID), config)
         }
+        editor.putLong(KEY_BTC_REFRESH_MINUTES, config.btcRefreshInterval.minutes)
         editor.apply()
     }
 
@@ -241,6 +250,7 @@ class WidgetPreferences(context: Context) {
         private const val KEY_BTC_CHANGE = "btc_change"
         private const val KEY_BTC_SPARK = "btc_spark"
         private const val KEY_BTC_UPDATED = "btc_updated"
+        private const val KEY_BTC_REFRESH_MINUTES = "btc_refresh_minutes"
         private const val KEY_LAST_UPDATED = "last_updated"
     }
 }

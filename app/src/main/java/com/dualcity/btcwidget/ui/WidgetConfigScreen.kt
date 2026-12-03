@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.dualcity.btcwidget.data.LocationResolver
 import com.dualcity.btcwidget.data.OpenMeteoClient
 import com.dualcity.btcwidget.data.WidgetPreferences
+import com.dualcity.btcwidget.model.BtcRefreshInterval
 import com.dualcity.btcwidget.model.TemperatureUnit
 import com.dualcity.btcwidget.model.WidgetConfig
 import com.dualcity.btcwidget.model.WidgetFontSizes
@@ -68,7 +71,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun WidgetConfigScreen(
     appWidgetId: Int,
@@ -437,6 +440,48 @@ fun WidgetConfigScreen(
                         }
                         Text(
                             text = "Clock format follows your Android system 12h/24h setting.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            // 3b. BTC Refresh Interval Card
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "BTC Price Refresh Interval",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            BtcRefreshInterval.entries.forEach { interval ->
+                                FilterChip(
+                                    selected = config.btcRefreshInterval == interval,
+                                    onClick = {
+                                        applyConfig(config.copy(btcRefreshInterval = interval))
+                                    },
+                                    label = { Text(interval.label) }
+                                )
+                            }
+                        }
+                        Text(
+                            text = "How often BTC/USD refreshes from Yahoo Finance in the background (tap ↻ on the widget anytime).",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

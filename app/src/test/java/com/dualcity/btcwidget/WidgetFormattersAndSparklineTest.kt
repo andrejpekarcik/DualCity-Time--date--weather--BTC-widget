@@ -1,5 +1,6 @@
 package com.dualcity.btcwidget
 
+import com.dualcity.btcwidget.model.BtcRefreshInterval
 import com.dualcity.btcwidget.model.TemperatureUnit
 import com.dualcity.btcwidget.model.WidgetFontSizes
 import com.dualcity.btcwidget.model.WidgetFormatters
@@ -87,5 +88,16 @@ class WidgetFormattersAndSparklineTest {
         assertEquals(WidgetFontSizes.BTC_MIN_SP, WidgetFontSizes.clampBtc(2))
         assertEquals(WidgetFontSizes.BTC_MAX_SP, WidgetFontSizes.clampBtc(60))
         assertEquals(22, WidgetFontSizes.clampBtc(22))
+    }
+
+    @Test
+    fun resolvesBtcRefreshIntervalFromMinutesAndEnforcesWorkManagerMinimum() {
+        assertEquals(BtcRefreshInterval.MIN_15, BtcRefreshInterval.fromMinutes(15L))
+        assertEquals(BtcRefreshInterval.MIN_30, BtcRefreshInterval.fromMinutes(30L))
+        assertEquals(BtcRefreshInterval.HOUR_1, BtcRefreshInterval.fromMinutes(60L))
+        assertEquals(BtcRefreshInterval.HOUR_3, BtcRefreshInterval.fromMinutes(180L))
+        assertEquals(BtcRefreshInterval.HOUR_6, BtcRefreshInterval.fromMinutes(360L))
+        assertEquals(BtcRefreshInterval.DEFAULT, BtcRefreshInterval.fromMinutes(999L))
+        assertTrue(BtcRefreshInterval.entries.all { it.minutes >= 15L })
     }
 }

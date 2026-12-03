@@ -13,10 +13,12 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.dualcity.btcwidget.data.LocationResolver
 import com.dualcity.btcwidget.data.OpenMeteoClient
 import com.dualcity.btcwidget.data.WidgetPreferences
 import com.dualcity.btcwidget.data.YahooFinanceClient
+import com.dualcity.btcwidget.model.BtcRefreshInterval
 import com.dualcity.btcwidget.widget.DualCityBtcWidgetProvider
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -29,40 +31,85 @@ class WidgetRefreshWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val succeeded = refreshAllData(applicationContext, requestFreshLocation = true)
+        val mode = inputData.getString(KEY_REFRESH_MODE) ?: MODE_ALL
+        val succeeded = when (mode) {
+            MODE_BTC -> refreshBtcOnly(applicationContext)
+            MODE_WEATHER -> refreshWeatherOnly(applicationContext, requestFreshLocation = true)
+            else -> refreshAllData(applicationContext, requestFreshLocation = true)
+        }
         return if (succeeded) Result.success() else Result.retry()
     }
 
     companion object {
-        private const val PERIODIC_WORK_NAME = "dual_city_btc_periodic_refresh"
+        private const val LEGACY_PERIODIC_WORK_NAME = "dual_city_btc_periodic_refresh"
+        private const val PERIODIC_WEATHER_WORK_NAME = "dual_city_btc_periodic_weather_refresh"
+        private const val PERIODIC_BTC_WORK_NAME = "dual_city_btc_periodic_btc_refresh"
         private const val IMMEDIATE_WORK_NAME = "dual_city_btc_immediate_refresh"
 
+        private const val KEY_REFRESH_MODE = "refresh_mode"
+        private const val MODE_ALL = "ALL"
+        private const val MODE_WEATHER = "WEATHER"
+        private const val MODE_BTC = "BTC"
+
         fun schedulePeriodicRefresh(context: Context) {
+            val appContext = context.applicationContext
+            val workManager = WorkManager.getInstance(appContext)
+
+            // Clean up legacy combined periodic work from earlier builds
+            workManager.cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
+
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
 
-            val request = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
+            val weatherRequest = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
                 30L,
                 TimeUnit.MINUTES
             )
                 .setConstraints(constraints)
+                .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_WEATHER))
+                .build()
+
+            workManager.enqueueUniquePeriodicWork(
+                PERIODIC_WEATHER_WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                weatherRequest
+            )
+
+            val btcInterval = WidgetPreferences(appContext).getBtcRefreshInterval()
+            scheduleBtcRefresh(appContext, btcInterval)
+        }
+
+        fun scheduleBtcRefresh(context: Context, interval: BtcRefreshInterval) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+
+            val btcRequest = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
+                interval.minutes,
+                TimeUnit.MINUTES
+            )
+                .setConstraints(constraints)
+                .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_BTC))
                 .build()
 
             WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
-                PERIODIC_WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
-                request
+                PERIODIC_BTC_WORK_NAME,
+                ExistingPeriodicWorkPolicy.UPDATE,
+                btcRequest
             )
         }
 
         fun cancelPeriodicRefresh(context: Context) {
-            WorkManager.getInstance(context.applicationContext)
-                .cancelUniqueWork(PERIODIC_WORK_NAME)
+            val workManager = WorkManager.getInstance(context.applicationContext)
+            workManager.cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
+            workManager.cancelUniqueWork(PERIODIC_WEATHER_WORK_NAME)
+            workManager.cancelUniqueWork(PERIODIC_BTC_WORK_NAME)
         }
 
         fun enqueueImmediateRefresh(context: Context) {
             val request = OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_ALL))
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build()
 
@@ -73,14 +120,23 @@ class WidgetRefreshWorker(
             )
         }
 
-        suspend fun refreshAllData(
+        suspend fun refreshBtcOnly(context: Context): Boolean {
+            val appContext = context.applicationContext
+            val prefs = WidgetPreferences(appContext)
+            val ok = YahooFinanceClient.fetchBtcQuote()
+                .onSuccess { quote -> prefs.saveBtcQuote(quote) }
+                .isSuccess
+            DualCityBtcWidgetProvider.updateAllWidgets(appContext)
+            return ok
+        }
+
+        suspend fun refreshWeatherOnly(
             context: Context,
             requestFreshLocation: Boolean
         ): Boolean = coroutineScope {
             val appContext = context.applicationContext
             val prefs = WidgetPreferences(appContext)
 
-            // 1. Resolve current location (falling back to last cached coordinates in background)
             val resolvedLoc = LocationResolver.resolveCurrentLocation(
                 appContext,
                 requestFreshFix = requestFreshLocation
@@ -90,7 +146,6 @@ class WidgetRefreshWorker(
                 prefs.saveCurrentLocation(resolvedLoc)
             }
 
-            // 2. Collect unique coordinates for all active widgets + default config
             val manager = AppWidgetManager.getInstance(appContext)
             val widgetIds = manager.getAppWidgetIds(
                 ComponentName(appContext, DualCityBtcWidgetProvider::class.java)
@@ -100,7 +155,6 @@ class WidgetRefreshWorker(
                 widgetIds.forEach { id -> add(prefs.getConfig(id).secondCity) }
             }
 
-            // 3. Fetch City 1 weather, City 2 weather(s), and BTC/USD in parallel with fault isolation
             val city1Job = async {
                 resolvedLoc?.let { loc ->
                     OpenMeteoClient.fetchCurrentWeather(loc.latitude, loc.longitude)
@@ -119,21 +173,24 @@ class WidgetRefreshWorker(
                 }
             }
 
-            val btcJob = async {
-                YahooFinanceClient.fetchBtcQuote()
-                    .onSuccess { quote -> prefs.saveBtcQuote(quote) }
-                    .isSuccess
-            }
-
             val results = buildList {
                 add(city1Job.await())
                 addAll(city2Jobs.awaitAll())
-                add(btcJob.await())
             }
 
-            // Always re-render widgets so any partial update (or fresh location) appears immediately
             DualCityBtcWidgetProvider.updateAllWidgets(appContext)
             results.any { it }
+        }
+
+        suspend fun refreshAllData(
+            context: Context,
+            requestFreshLocation: Boolean
+        ): Boolean = coroutineScope {
+            val weatherJob = async { refreshWeatherOnly(context, requestFreshLocation) }
+            val btcJob = async { refreshBtcOnly(context) }
+            val weatherOk = weatherJob.await()
+            val btcOk = btcJob.await()
+            weatherOk || btcOk
         }
     }
 }
