@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:06:53.336Z" hostname="sandbox" time="0.013">
+<testsuite name="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:12:42.183Z" hostname="sandbox" time="0.013">
   <properties/>
-  <testcase name="clampsFontSizesForAllWidgetElementsWithinBounds" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.003"/>
+  <testcase name="clampsFontSizesForAllWidgetElementsWithinBounds" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.002"/>
   <testcase name="classifiesWmoWeatherCodesForDayAndNight" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.001"/>
+  <testcase name="resolvesLocationRefreshIntervalFromMinutesAndClassifiesSubPeriodic" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.001"/>
   <testcase name="formatsBtcPriceAndSignedPercent" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.003"/>
   <testcase name="resolvesBtcRefreshIntervalFromMinutesAndClassifiesSubPeriodic" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.001"/>
   <testcase name="normalizesSparklinePointsIncludingFlatAndSinglePointSeries" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.001"/>
-  <testcase name="formatsTemperaturesInCelsiusAndFahrenheit" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.004"/>
+  <testcase name="formatsTemperaturesInCelsiusAndFahrenheit" classname="com.dualcity.btcwidget.WidgetFormattersAndSparklineTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

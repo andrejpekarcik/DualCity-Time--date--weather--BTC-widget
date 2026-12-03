@@ -19,6 +19,7 @@ import com.dualcity.btcwidget.data.OpenMeteoClient
 import com.dualcity.btcwidget.data.WidgetPreferences
 import com.dualcity.btcwidget.data.YahooFinanceClient
 import com.dualcity.btcwidget.model.BtcRefreshInterval
+import com.dualcity.btcwidget.model.LocationRefreshInterval
 import com.dualcity.btcwidget.widget.DualCityBtcWidgetProvider
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -42,7 +43,15 @@ class WidgetRefreshWorker(
                 }
                 ok
             }
-            MODE_WEATHER -> refreshWeatherOnly(applicationContext, requestFreshLocation = true)
+            MODE_WEATHER -> {
+                val ok = refreshWeatherOnly(applicationContext, requestFreshLocation = true)
+                val interval = WidgetPreferences(applicationContext).getLocationRefreshInterval()
+                if (interval.isSubPeriodic && hasActiveWidgets(applicationContext)) {
+                    enqueueNextChainedWeatherRefresh(applicationContext, interval)
+                    return Result.success()
+                }
+                ok
+            }
             else -> refreshAllData(applicationContext, requestFreshLocation = true)
         }
         return if (succeeded) Result.success() else Result.retry()
@@ -51,6 +60,7 @@ class WidgetRefreshWorker(
     companion object {
         private const val LEGACY_PERIODIC_WORK_NAME = "dual_city_btc_periodic_refresh"
         private const val PERIODIC_WEATHER_WORK_NAME = "dual_city_btc_periodic_weather_refresh"
+        private const val CHAINED_WEATHER_WORK_NAME = "dual_city_btc_chained_weather_refresh"
         private const val PERIODIC_BTC_WORK_NAME = "dual_city_btc_periodic_btc_refresh"
         private const val CHAINED_BTC_WORK_NAME = "dual_city_btc_chained_btc_refresh"
         private const val IMMEDIATE_WORK_NAME = "dual_city_btc_immediate_refresh"
@@ -63,30 +73,40 @@ class WidgetRefreshWorker(
         fun schedulePeriodicRefresh(context: Context) {
             val appContext = context.applicationContext
             val workManager = WorkManager.getInstance(appContext)
+            val prefs = WidgetPreferences(appContext)
 
             // Clean up legacy combined periodic work from earlier builds
             workManager.cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
 
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
+            scheduleWeatherRefresh(appContext, prefs.getLocationRefreshInterval())
+            scheduleBtcRefresh(appContext, prefs.getBtcRefreshInterval())
+        }
 
-            val weatherRequest = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
-                30L,
-                TimeUnit.MINUTES
-            )
-                .setConstraints(constraints)
-                .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_WEATHER))
-                .build()
+        fun scheduleWeatherRefresh(context: Context, interval: LocationRefreshInterval) {
+            val workManager = WorkManager.getInstance(context.applicationContext)
+            if (interval.isSubPeriodic) {
+                workManager.cancelUniqueWork(PERIODIC_WEATHER_WORK_NAME)
+                enqueueNextChainedWeatherRefresh(context, interval)
+            } else {
+                workManager.cancelUniqueWork(CHAINED_WEATHER_WORK_NAME)
+                val constraints = Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
 
-            workManager.enqueueUniquePeriodicWork(
-                PERIODIC_WEATHER_WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
-                weatherRequest
-            )
+                val weatherRequest = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
+                    interval.minutes,
+                    TimeUnit.MINUTES
+                )
+                    .setConstraints(constraints)
+                    .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_WEATHER))
+                    .build()
 
-            val btcInterval = WidgetPreferences(appContext).getBtcRefreshInterval()
-            scheduleBtcRefresh(appContext, btcInterval)
+                workManager.enqueueUniquePeriodicWork(
+                    PERIODIC_WEATHER_WORK_NAME,
+                    ExistingPeriodicWorkPolicy.UPDATE,
+                    weatherRequest
+                )
+            }
         }
 
         fun scheduleBtcRefresh(context: Context, interval: BtcRefreshInterval) {
@@ -114,6 +134,27 @@ class WidgetRefreshWorker(
                     btcRequest
                 )
             }
+        }
+
+        private fun enqueueNextChainedWeatherRefresh(
+            context: Context,
+            interval: LocationRefreshInterval
+        ) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+
+            val request = OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                .setInitialDelay(interval.minutes, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .setInputData(workDataOf(KEY_REFRESH_MODE to MODE_WEATHER))
+                .build()
+
+            WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+                CHAINED_WEATHER_WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                request
+            )
         }
 
         private fun enqueueNextChainedBtcRefresh(context: Context, interval: BtcRefreshInterval) {
@@ -146,6 +187,7 @@ class WidgetRefreshWorker(
             val workManager = WorkManager.getInstance(context.applicationContext)
             workManager.cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
             workManager.cancelUniqueWork(PERIODIC_WEATHER_WORK_NAME)
+            workManager.cancelUniqueWork(CHAINED_WEATHER_WORK_NAME)
             workManager.cancelUniqueWork(PERIODIC_BTC_WORK_NAME)
             workManager.cancelUniqueWork(CHAINED_BTC_WORK_NAME)
         }
@@ -179,10 +221,12 @@ class WidgetRefreshWorker(
         ): Boolean = coroutineScope {
             val appContext = context.applicationContext
             val prefs = WidgetPreferences(appContext)
+            val maxAgeMs = prefs.getLocationRefreshInterval().minutes * 60_000L
 
             val resolvedLoc = LocationResolver.resolveCurrentLocation(
                 appContext,
-                requestFreshFix = requestFreshLocation
+                requestFreshFix = requestFreshLocation,
+                maxLocationAgeMs = maxAgeMs
             ) ?: prefs.getCachedCurrentLocation()
 
             if (resolvedLoc != null) {

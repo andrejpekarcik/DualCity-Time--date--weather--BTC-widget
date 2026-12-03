@@ -62,6 +62,7 @@ import com.dualcity.btcwidget.data.LocationResolver
 import com.dualcity.btcwidget.data.OpenMeteoClient
 import com.dualcity.btcwidget.data.WidgetPreferences
 import com.dualcity.btcwidget.model.BtcRefreshInterval
+import com.dualcity.btcwidget.model.LocationRefreshInterval
 import com.dualcity.btcwidget.model.TemperatureUnit
 import com.dualcity.btcwidget.model.WidgetConfig
 import com.dualcity.btcwidget.model.WidgetFontSizes
@@ -447,7 +448,7 @@ fun WidgetConfigScreen(
                 }
             }
 
-            // 3b. BTC Refresh Interval Card
+            // 3b. Refresh Intervals Card (Location & BTC)
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -462,9 +463,33 @@ fun WidgetConfigScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "BTC Price Refresh Interval",
+                            text = "Refresh Intervals",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
+                        )
+
+                        Text(
+                            text = "Location & Weather",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            LocationRefreshInterval.entries.forEach { interval ->
+                                FilterChip(
+                                    selected = config.locationRefreshInterval == interval,
+                                    onClick = {
+                                        applyConfig(config.copy(locationRefreshInterval = interval))
+                                    },
+                                    label = { Text(interval.label) }
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = "BTC Price (Yahoo Finance)",
+                            style = MaterialTheme.typography.bodyMedium
                         )
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
@@ -480,11 +505,14 @@ fun WidgetConfigScreen(
                                 )
                             }
                         }
+
+                        val hasSubPeriodic = config.btcRefreshInterval.isSubPeriodic ||
+                            config.locationRefreshInterval.isSubPeriodic
                         Text(
-                            text = if (config.btcRefreshInterval.isSubPeriodic) {
-                                "Uses chained background updates every ${config.btcRefreshInterval.label}; Android Doze may throttle while the screen is off."
+                            text = if (hasSubPeriodic) {
+                                "Intervals under 15m use chained background sync; Android Doze may throttle while the screen is off."
                             } else {
-                                "How often BTC/USD refreshes from Yahoo Finance in the background (tap ↻ on the widget anytime)."
+                                "Background refresh cadence for location/weather and BTC/USD (tap ↻ on the widget anytime)."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

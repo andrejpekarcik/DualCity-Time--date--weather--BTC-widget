@@ -19,7 +19,7 @@ An Android home screen widget (fixed **4×2**, fully transparent) displaying liv
   - Configurable **Light** (white text with dark drop shadow) and **Dark** (charcoal text with light halo shadow) themes for crisp legibility on any wallpaper.
   - Separate resize sliders (with Reset) for **Time** (`14–64 sp`), **Place / city name** (`8–36 sp`), **Day of week / date** (`8–36 sp`), **Weather** (`8–36 sp`, scales temperature + icon), and **BTC ticker** (`8–36 sp`, scales price, change, and sparkline).
 - **Dual-City Live Clocks & Dates**:
-  - **City 1 (Current Location):** Uses your device's local time & date and resolves your city via Android `LocationManager` + `Geocoder` (no Google Play Services required).
+  - **City 1 (Current Location):** Uses your device's local time & date and resolves your city via Android `LocationManager` + `Geocoder` (no Google Play Services required) on a configurable refresh interval (`5m`, `15m`, `45m`, `1h`, `3h`, default `45m`).
   - **City 2 (Custom City):** Enter any city name in the textbox; automatically resolves coordinates, timezone, and live weather via the Open-Meteo Geocoding API.
   - Powered by native Android `TextClock` (with IANA timezone binding for City 2), automatically following your system **12h/24h** setting at zero background battery cost.
 - **Live Weather Icons & Temperatures**:

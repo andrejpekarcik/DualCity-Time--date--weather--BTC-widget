@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import com.dualcity.btcwidget.model.BtcQuote
 import com.dualcity.btcwidget.model.BtcRefreshInterval
 import com.dualcity.btcwidget.model.CityOption
+import com.dualcity.btcwidget.model.LocationRefreshInterval
 import com.dualcity.btcwidget.model.TemperatureUnit
 import com.dualcity.btcwidget.model.WeatherSnapshot
 import com.dualcity.btcwidget.model.WidgetConfig
@@ -62,6 +63,7 @@ class WidgetPreferences(context: Context) {
             prefs.getInt("${effectivePrefix}font_btc_sp", WidgetFontSizes.BTC_DEFAULT_SP)
         )
         val btcRefreshInterval = getBtcRefreshInterval()
+        val locationRefreshInterval = getLocationRefreshInterval()
 
         return WidgetConfig(
             secondCity = secondCity,
@@ -72,13 +74,19 @@ class WidgetPreferences(context: Context) {
             dateFontSizeSp = dateFontSp,
             weatherFontSizeSp = weatherFontSp,
             btcFontSizeSp = btcFontSp,
-            btcRefreshInterval = btcRefreshInterval
+            btcRefreshInterval = btcRefreshInterval,
+            locationRefreshInterval = locationRefreshInterval
         )
     }
 
     fun getBtcRefreshInterval(): BtcRefreshInterval {
         val minutes = prefs.getLong(KEY_BTC_REFRESH_MINUTES, BtcRefreshInterval.DEFAULT.minutes)
         return BtcRefreshInterval.fromMinutes(minutes)
+    }
+
+    fun getLocationRefreshInterval(): LocationRefreshInterval {
+        val minutes = prefs.getLong(KEY_LOCATION_REFRESH_MINUTES, LocationRefreshInterval.DEFAULT.minutes)
+        return LocationRefreshInterval.fromMinutes(minutes)
     }
 
     fun saveConfig(config: WidgetConfig, appWidgetId: Int = DEFAULT_WIDGET_ID) {
@@ -89,6 +97,7 @@ class WidgetPreferences(context: Context) {
             writeConfigWithPrefix(editor, configPrefix(DEFAULT_WIDGET_ID), config)
         }
         editor.putLong(KEY_BTC_REFRESH_MINUTES, config.btcRefreshInterval.minutes)
+        editor.putLong(KEY_LOCATION_REFRESH_MINUTES, config.locationRefreshInterval.minutes)
         editor.apply()
     }
 
@@ -251,6 +260,7 @@ class WidgetPreferences(context: Context) {
         private const val KEY_BTC_SPARK = "btc_spark"
         private const val KEY_BTC_UPDATED = "btc_updated"
         private const val KEY_BTC_REFRESH_MINUTES = "btc_refresh_minutes"
+        private const val KEY_LOCATION_REFRESH_MINUTES = "location_refresh_minutes"
         private const val KEY_LAST_UPDATED = "last_updated"
     }
 }

@@ -42,16 +42,17 @@ object LocationResolver {
     @SuppressLint("MissingPermission")
     suspend fun resolveCurrentLocation(
         context: Context,
-        requestFreshFix: Boolean = true
+        requestFreshFix: Boolean = true,
+        maxLocationAgeMs: Long = 30 * 60 * 1000L
     ): ResolvedLocation? = withContext(Dispatchers.IO) {
         if (!hasLocationPermission(context)) return@withContext null
         val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
             ?: return@withContext null
 
         val lastKnown = findBestLastKnownLocation(manager)
-        val thirtyMinutesAgo = System.currentTimeMillis() - 30 * 60 * 1000L
+        val staleThreshold = System.currentTimeMillis() - maxLocationAgeMs.coerceAtLeast(0L)
 
-        val location = if (requestFreshFix && (lastKnown == null || lastKnown.time < thirtyMinutesAgo)) {
+        val location = if (requestFreshFix && (lastKnown == null || lastKnown.time < staleThreshold)) {
             requestSingleLocationFix(context, manager) ?: lastKnown
         } else {
             lastKnown ?: if (requestFreshFix) requestSingleLocationFix(context, manager) else null

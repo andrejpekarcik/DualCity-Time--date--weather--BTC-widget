@@ -36,6 +36,24 @@ enum class BtcRefreshInterval(val minutes: Long, val label: String) {
     }
 }
 
+enum class LocationRefreshInterval(val minutes: Long, val label: String) {
+    MIN_5(5L, "5m"),
+    MIN_15(15L, "15m"),
+    MIN_45(45L, "45m"),
+    HOUR_1(60L, "1h"),
+    HOUR_3(180L, "3h");
+
+    val isSubPeriodic: Boolean
+        get() = minutes < 15L
+
+    companion object {
+        val DEFAULT = MIN_45
+
+        fun fromMinutes(minutes: Long): LocationRefreshInterval =
+            entries.firstOrNull { it.minutes == minutes } ?: DEFAULT
+    }
+}
+
 data class CityOption(
     val name: String,
     val country: String,
@@ -112,7 +130,8 @@ data class WidgetConfig(
     val dateFontSizeSp: Int = WidgetFontSizes.DATE_DEFAULT_SP,
     val weatherFontSizeSp: Int = WidgetFontSizes.WEATHER_DEFAULT_SP,
     val btcFontSizeSp: Int = WidgetFontSizes.BTC_DEFAULT_SP,
-    val btcRefreshInterval: BtcRefreshInterval = BtcRefreshInterval.DEFAULT
+    val btcRefreshInterval: BtcRefreshInterval = BtcRefreshInterval.DEFAULT,
+    val locationRefreshInterval: LocationRefreshInterval = LocationRefreshInterval.DEFAULT
 )
 
 data class WidgetState(

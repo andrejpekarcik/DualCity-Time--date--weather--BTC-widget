@@ -1,6 +1,7 @@
 package com.dualcity.btcwidget
 
 import com.dualcity.btcwidget.model.BtcRefreshInterval
+import com.dualcity.btcwidget.model.LocationRefreshInterval
 import com.dualcity.btcwidget.model.TemperatureUnit
 import com.dualcity.btcwidget.model.WidgetFontSizes
 import com.dualcity.btcwidget.model.WidgetFormatters
@@ -107,5 +108,19 @@ class WidgetFormattersAndSparklineTest {
         assertTrue(BtcRefreshInterval.MIN_5.isSubPeriodic)
         assertTrue(!BtcRefreshInterval.MIN_15.isSubPeriodic)
         assertTrue(!BtcRefreshInterval.MIN_30.isSubPeriodic)
+    }
+
+    @Test
+    fun resolvesLocationRefreshIntervalFromMinutesAndClassifiesSubPeriodic() {
+        assertEquals(LocationRefreshInterval.MIN_5, LocationRefreshInterval.fromMinutes(5L))
+        assertEquals(LocationRefreshInterval.MIN_15, LocationRefreshInterval.fromMinutes(15L))
+        assertEquals(LocationRefreshInterval.MIN_45, LocationRefreshInterval.fromMinutes(45L))
+        assertEquals(LocationRefreshInterval.HOUR_1, LocationRefreshInterval.fromMinutes(60L))
+        assertEquals(LocationRefreshInterval.HOUR_3, LocationRefreshInterval.fromMinutes(180L))
+        assertEquals(LocationRefreshInterval.DEFAULT, LocationRefreshInterval.fromMinutes(999L))
+
+        assertTrue(LocationRefreshInterval.MIN_5.isSubPeriodic)
+        assertTrue(!LocationRefreshInterval.MIN_15.isSubPeriodic)
+        assertTrue(!LocationRefreshInterval.MIN_45.isSubPeriodic)
     }
 }
