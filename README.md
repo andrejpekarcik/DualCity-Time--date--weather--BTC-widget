@@ -30,6 +30,7 @@ An Android home screen widget (fixed **4×2**, fully transparent) displaying liv
   - One-tap manual refresh (`↻`) plus a configurable Yahoo Finance background refresh interval (`1m`, `3m`, `5m`, `15m`, `30m`, `1h`, `3h`, `6h`, default `30m`) via `WorkManager`.
 - **Jetpack Compose Configuration UI (Dark Mode)**:
   - Every toggle, slider, and city change auto-saves immediately to the home screen widget.
+  - Built-in **Refresh Log** (`refresh_log.txt`) recording date, time, and location on every refresh, with **View Log** and **Download** buttons in Settings.
   - One-tap **Pin 4×2 Widget** button (Android 8.0+ launchers) and tap-the-widget reconfiguration.
 
 ## Data Sources

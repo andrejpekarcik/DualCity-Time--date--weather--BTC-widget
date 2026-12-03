@@ -1,10 +1,14 @@
 package com.dualcity.btcwidget.ui
 
 import android.Manifest
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,13 +17,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -27,6 +35,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,13 +62,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dualcity.btcwidget.data.LocationResolver
 import com.dualcity.btcwidget.data.OpenMeteoClient
+import com.dualcity.btcwidget.data.RefreshLogger
 import com.dualcity.btcwidget.data.WidgetPreferences
 import com.dualcity.btcwidget.model.BtcRefreshInterval
 import com.dualcity.btcwidget.model.LocationRefreshInterval
@@ -93,6 +106,27 @@ fun WidgetConfigScreen(
     var cityInput by remember(appWidgetId) { mutableStateOf(config.secondCity.name) }
     var isResolvingCity by remember { mutableStateOf(false) }
     var cityStatusError by remember { mutableStateOf<String?>(null) }
+
+    var showLogDialog by remember { mutableStateOf(false) }
+    var logLines by remember { mutableStateOf(RefreshLogger.readLines(context)) }
+
+    val exportLogLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = RefreshLogger.readFullText(context).ifBlank { "No refresh entries recorded yet.\n" }
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(text.toByteArray(Charsets.UTF_8))
+                out.flush()
+            } ?: error("Unable to open output stream")
+        }.isSuccess
+        Toast.makeText(
+            context,
+            if (ok) "Refresh log downloaded" else "Failed to download refresh log",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
 
     val applyConfig: (WidgetConfig) -> Unit = { updated ->
         config = updated
@@ -149,6 +183,7 @@ fun WidgetConfigScreen(
             WidgetRefreshWorker.refreshAllData(context, requestFreshLocation = true)
             hasLocationPerm = LocationResolver.hasLocationPermission(context)
             widgetState = prefs.buildWidgetState(context, appWidgetId)
+            logLines = RefreshLogger.readLines(context)
             isRefreshing = false
         }
     }
@@ -601,8 +636,121 @@ fun WidgetConfigScreen(
                 }
             }
 
+            // 5. Refresh Log Card
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "Refresh Log",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "Logs date, time, and location for every refresh (${logLines.size} entries).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    logLines = RefreshLogger.readLines(context)
+                                    showLogDialog = true
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("View Log")
+                            }
+                            Button(
+                                onClick = {
+                                    exportLogLauncher.launch(RefreshLogger.suggestedFileName())
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Download")
+                            }
+                        }
+                    }
+                }
+            }
+
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
+    }
+
+    if (showLogDialog) {
+        val newestFirstText = remember(logLines) {
+            if (logLines.isEmpty()) {
+                "No refreshes logged yet. Tap the refresh icon above or wait for the next sync."
+            } else {
+                logLines.asReversed().joinToString("\n")
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { showLogDialog = false },
+            title = {
+                Text(
+                    text = "Refresh Log (${logLines.size})",
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 140.dp, max = 380.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                        .padding(10.dp)
+                        .verticalScroll(rememberScrollState())
+                        .horizontalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        text = newestFirstText,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { exportLogLauncher.launch(RefreshLogger.suggestedFileName()) }
+                ) {
+                    Text("Download")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (logLines.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                RefreshLogger.clear(context)
+                                logLines = emptyList()
+                            }
+                        ) {
+                            Text("Clear")
+                        }
+                    }
+                    TextButton(onClick = { showLogDialog = false }) {
+                        Text("Close")
+                    }
+                }
+            }
+        )
     }
 }
 

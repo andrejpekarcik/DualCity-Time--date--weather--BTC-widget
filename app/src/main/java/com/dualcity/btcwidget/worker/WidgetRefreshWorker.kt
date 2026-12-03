@@ -16,10 +16,12 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.dualcity.btcwidget.data.LocationResolver
 import com.dualcity.btcwidget.data.OpenMeteoClient
+import com.dualcity.btcwidget.data.RefreshLogger
 import com.dualcity.btcwidget.data.WidgetPreferences
 import com.dualcity.btcwidget.data.YahooFinanceClient
 import com.dualcity.btcwidget.model.BtcRefreshInterval
 import com.dualcity.btcwidget.model.LocationRefreshInterval
+import com.dualcity.btcwidget.model.WidgetFormatters
 import com.dualcity.btcwidget.widget.DualCityBtcWidgetProvider
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -205,19 +207,38 @@ class WidgetRefreshWorker(
             )
         }
 
-        suspend fun refreshBtcOnly(context: Context): Boolean {
+        suspend fun refreshBtcOnly(
+            context: Context,
+            writeLog: Boolean = true
+        ): Boolean {
             val appContext = context.applicationContext
             val prefs = WidgetPreferences(appContext)
-            val ok = YahooFinanceClient.fetchBtcQuote()
-                .onSuccess { quote -> prefs.saveBtcQuote(quote) }
-                .isSuccess
+            val result = YahooFinanceClient.fetchBtcQuote()
+            val quote = result.getOrNull()
+            if (quote != null) {
+                prefs.saveBtcQuote(quote)
+            }
+            if (writeLog) {
+                val detail = if (quote != null) {
+                    "${WidgetFormatters.formatBtcPrice(quote.priceUsd)} (${WidgetFormatters.formatPercentChange(quote.changePercent)})"
+                } else {
+                    "BTC fetch failed"
+                }
+                RefreshLogger.append(
+                    context = appContext,
+                    mode = MODE_BTC,
+                    location = prefs.getCachedCurrentLocation(),
+                    detail = detail
+                )
+            }
             DualCityBtcWidgetProvider.updateAllWidgets(appContext)
-            return ok
+            return result.isSuccess
         }
 
         suspend fun refreshWeatherOnly(
             context: Context,
-            requestFreshLocation: Boolean
+            requestFreshLocation: Boolean,
+            writeLog: Boolean = true
         ): Boolean = coroutineScope {
             val appContext = context.applicationContext
             val prefs = WidgetPreferences(appContext)
@@ -247,8 +268,8 @@ class WidgetRefreshWorker(
                     OpenMeteoClient.fetchCurrentWeather(loc.latitude, loc.longitude)
                         .onSuccess { weather ->
                             prefs.saveWeatherForCoords(loc.latitude, loc.longitude, weather)
-                        }.isSuccess
-                } ?: true
+                        }
+                }
             }
 
             val city2Jobs = secondCities.map { city ->
@@ -260,23 +281,52 @@ class WidgetRefreshWorker(
                 }
             }
 
-            val results = buildList {
-                add(city1Job.await())
-                addAll(city2Jobs.awaitAll())
+            val city1Result = city1Job.await()
+            val city2Results = city2Jobs.awaitAll()
+            val anySuccess = (city1Result?.isSuccess ?: true) || city2Results.any { it }
+
+            if (writeLog) {
+                val unit = prefs.getConfig().tempUnit
+                val wx1 = city1Result?.getOrNull()
+                val detail = wx1?.let { WidgetFormatters.formatTemperature(it.temperatureC, unit) }
+                    ?: if (resolvedLoc == null) "no location fix" else "weather fetch failed"
+                RefreshLogger.append(
+                    context = appContext,
+                    mode = MODE_WEATHER,
+                    location = resolvedLoc,
+                    detail = detail
+                )
             }
 
             DualCityBtcWidgetProvider.updateAllWidgets(appContext)
-            results.any { it }
+            anySuccess
         }
 
         suspend fun refreshAllData(
             context: Context,
             requestFreshLocation: Boolean
         ): Boolean = coroutineScope {
-            val weatherJob = async { refreshWeatherOnly(context, requestFreshLocation) }
-            val btcJob = async { refreshBtcOnly(context) }
+            val appContext = context.applicationContext
+            val weatherJob = async { refreshWeatherOnly(appContext, requestFreshLocation, writeLog = false) }
+            val btcJob = async { refreshBtcOnly(appContext, writeLog = false) }
             val weatherOk = weatherJob.await()
             val btcOk = btcJob.await()
+
+            val prefs = WidgetPreferences(appContext)
+            val loc = prefs.getCachedCurrentLocation()
+            val unit = prefs.getConfig().tempUnit
+            val wxText = loc?.let { prefs.getWeatherForCoords(it.latitude, it.longitude) }
+                ?.let { WidgetFormatters.formatTemperature(it.temperatureC, unit) }
+            val btcText = prefs.getCachedBtcQuote()?.let { WidgetFormatters.formatBtcPrice(it.priceUsd) }
+            val detail = listOfNotNull(wxText, btcText).joinToString(" | ").ifBlank { null }
+
+            RefreshLogger.append(
+                context = appContext,
+                mode = MODE_ALL,
+                location = loc,
+                detail = detail
+            )
+
             weatherOk || btcOk
         }
     }
